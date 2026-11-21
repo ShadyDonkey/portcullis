@@ -1,0 +1,68 @@
+---
+title: Monitoring
+description: Where Portcullis sends metrics and logs, and which numbers matter.
+---
+
+Flip `observability.otel_enabled` and Portcullis exports metrics and logs over OTLP. It reads only the toggles. Endpoints and service name come from `OTEL_*`. Service name defaults to `portcullis`.
+
+<Glance items={[
+  { label: 'Metrics', value: 'OTLP' },
+  { label: 'Logs', value: 'stdout + OTLP' },
+  { label: 'Errors', value: 'Sentry' },
+  { label: 'Service', value: 'portcullis' },
+]} />
+
+## Send it somewhere
+
+```toml title="config.toml"
+[observability]
+otel_enabled = true
+sentry_enabled = true
+```
+
+`observability.sentry_enabled = true` starts the Sentry client. `SENTRY_DSN` must be set or startup fails. The rest comes from `SENTRY_*`. Exits with an error get reported before shutdown.
+
+## What to watch
+
+| Metric | Tells you | Worry when |
+| --- | --- | --- |
+| `portcullis.bridge.dropped_events` | Events lost at a bridge queue | It stays above zero |
+| `portcullis.shard.up` | Shards with a live Gateway session | A shard reads 0 |
+| `portcullis.nats.reconnects` | NATS link reconnects | It climbs |
+| `portcullis.bridge.in_flight_bytes` | Bytes queued, delivering, awaiting ack | It grows without bound |
+
+## Logs
+
+Logs go to stdout: `level` (`debug`, `info`, `warn`, `error`, default `info`) and `format` (`json`, `text`, default `json`). Delivery failures log at most one line per 10 seconds per bridge, with a count since the last one.
+
+## Every metric
+
+### Counters
+
+| Name | Attributes |
+| --- | --- |
+| `portcullis.shard.events_consumed` | `event_type` |
+| `portcullis.bridge.events_consumed` | `bridge`, `event_type` |
+| `portcullis.bridge.events_published` | `bridge`, `event_type` |
+| `portcullis.shard.dropped_events` | `reason` |
+| `portcullis.bridge.dropped_events` | `bridge`, `reason` |
+| `portcullis.bridge.invariant_violations` | `component` |
+| `portcullis.shard.reconnects` | `shard_id` |
+| `portcullis.nats.reconnects` | none |
+
+### Histograms
+
+| Name | Unit | Attributes |
+| --- | --- | --- |
+| `portcullis.bridge.payload_bytes` | bytes | `bridge` |
+| `portcullis.shard.dispatch_duration` | ms | `event_type` |
+| `portcullis.bridge.ack_duration` | ms | `bridge`, `event_type` |
+
+### Gauges
+
+| Name | Attributes |
+| --- | --- |
+| `portcullis.shard.up` | `shard_id` |
+| `portcullis.bridge.in_flight_bytes` | none |
+
+Shard-side drop reasons: `filtered`, `parse_error`. Bridge-side: `after_close`, `shutdown`, `stalled`, `sync_error`, `ack_error`, `ring_evicted`, `byte_cap`.

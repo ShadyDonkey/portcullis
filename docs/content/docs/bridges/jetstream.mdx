@@ -1,0 +1,62 @@
+---
+title: JetStream
+description: Publishes every event you pick to a NATS stream. Your workers pull from it at their own pace.
+---
+
+Each event goes out unmodified as the message body, on `<subject_prefix>.<EVENT_TYPE>`.
+
+<Glance items={[
+  { label: 'Subject', value: 'events.<TYPE>' },
+  { label: 'Stream', value: 'DISCORD_EVENTS' },
+  { label: 'Retention', value: 'work queue' },
+  { label: 'Workers must', value: 'ack' },
+]} />
+
+## Where events go
+
+<Flow nodes={[
+  { label: 'Portcullis', sub: 'publishes', hot: true },
+  { label: 'DISCORD_EVENTS', sub: 'NATS stream' },
+  { label: 'Workers', sub: 'consume + ack' },
+]} />
+
+Events land on `events.MESSAGE_CREATE`, `events.GUILD_CREATE`, and so on. Subscribe to the types you want, or to `events.>` for all of them. Retention is a work queue: once a worker acks an event, it is gone. Add workers to the same consumer and they split the load. See [Scaling workers](/docs/consuming/scaling-workers).
+
+## When NATS goes away
+
+The client reconnects 60 times, 2 seconds apart. Then Portcullis exits so your restart policy can react. Publishes are asynchronous: 4,096 unacked publishes pause delivery until JetStream catches up. An ack missing after 10 seconds counts as a failed publish.
+
+<Callout title="Heads up">
+A full bridge queue drops its oldest events first. Size JetStream retention to the longest your workers can be down.
+</Callout>
+
+## Config
+
+```toml title="config.toml"
+[bridges.jetstream]
+enabled = true
+url = "${NATS_URL}"
+username = "${NATS_USERNAME}"
+password = "${NATS_PASSWORD}"
+# connection_name = "portcullis"
+
+[bridges.jetstream.stream]
+# name = "DISCORD_EVENTS"
+# subject_prefix = "events"
+# max_age = "2h"
+# max_bytes = "256MB"
+```
+
+Startup creates the stream, or updates it: the configured name, subjects `<subject_prefix>.*`, work-queue retention, file storage, and your `max_bytes` and `max_age` as limits. Portcullis sets the limits. Removal under them is the NATS server's business.
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | yes | At least one bridge must be enabled. |
+| `url` | none | yes | NATS server URL. Expands `${VAR}`. |
+| `username` | none | yes | NATS user. Expands `${VAR}`. |
+| `password` | none | yes | NATS password. Expands `${VAR}`, redacted in logs. |
+| `connection_name` | `portcullis` | no | Name the NATS client uses. |
+| `stream.name` | `DISCORD_EVENTS` | no | Letters, numbers, underscores. |
+| `stream.subject_prefix` | `events` | no | Letters, numbers, underscores. |
+| `stream.max_age` | `2h` | no | Go duration, above zero. |
+| `stream.max_bytes` | `256MB` | no | Human size, above zero. |

@@ -1,21 +1,13 @@
 ---
-title: Hello World
-description: Your first document
+title: Introduction
+description: What Portcullis is and how the pieces fit.
 ---
 
-Welcome to the docs! You can start writing documents in `/content/docs`.
+Portcullis holds your bot's Discord Gateway connection so your bot does not have to. It connects as your bot, keeps
+every shard alive, and hands each event to the bridges you enable: NATS JetStream, a webhook, or both.
 
-```js
-console.log('Hello World');
-```
+Your workers read from those bridges and never open a Gateway socket. Deploy whenever you like. The connection,
+the sessions, and the identify budget stay with Portcullis.
 
-## What's next?
-
-<Cards>
-  <Card title="Learn more about Astro" href="https://astro.build">
-    The web framework for content-driven websites
-  </Card>
-  <Card title="Learn more about Fumadocs" href="https://fumadocs.dev">
-    The docs framework by Fuma
-  </Card>
-</Cards>
+Start with [Getting started](/docs/getting-started). Then read [Events](/docs/how-it-works/events) and
+[Delivery](/docs/how-it-works/delivery).

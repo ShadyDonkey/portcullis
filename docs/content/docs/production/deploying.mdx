@@ -1,0 +1,48 @@
+---
+title: Deploying
+description: One container, one volume, a restart policy, and the exits to expect.
+---
+
+Run one instance per bot token. Two instances sharing a token fight over the same Gateway sessions. Two sharing a state file get refused by the file lock.
+
+```yaml title="compose.yaml"
+services:
+  portcullis:
+    image: ghcr.io/shadydonkey/portcullis:latest
+    restart: unless-stopped
+    stop_grace_period: 30s
+    volumes:
+      - ./data:/app/data
+    environment:
+      DISCORD_TOKEN: your-bot-token
+      NATS_URL: nats://nats:4222
+      NATS_USERNAME: your-nats-user
+      NATS_PASSWORD: your-nats-pass
+    depends_on:
+      - nats
+    ports:
+      - "3333:3333"
+
+  nats:
+    image: nats:2.14-alpine
+    restart: unless-stopped
+    command: nats -js --user your-nats-user --pass your-nats-pass
+```
+
+Working directory is `/app`: config at `/app/data/config.toml`, sessions at `/app/data/state.db`. One `./data` volume holds both. Back it up and restarts resume instead of re-identifying. Publish no ports unless you enable `[http]`.
+
+`stop_grace_period: 30s` fits the shutdown order: shards stop, the store flushes (2 s), bridges drain (5 s). SIGTERM starts it. The default compose timeout can cut a slow drain short.
+
+Size JetStream retention to the longest your workers can be down. Past `max_age` or `max_bytes`, NATS starts removing unacked messages and those events are gone.
+
+## When Portcullis exits
+
+Portcullis quits non-zero when the situation is beyond retrying, logging each one first:
+
+- Identify budget nearly gone at startup: refuses to start rather than burn the rest.
+- A shard ends on a fatal close code: invalid token, invalid shard config, invalid intents, ungranted intents.
+- A shard flaps: 5 connections in a row, each under 2 minutes.
+- A shard fails 30 dials in a row.
+- NATS closes for good after 60 reconnect attempts.
+- A bridge reports a fatal condition of its own.
+- An event-lifetime invariant trips: a bridge bug, not an operator error.

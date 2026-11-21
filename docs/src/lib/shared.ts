@@ -1,20 +1,23 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'Astro';
+export const appName = 'Portcullis';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 
-// fill this with your actual GitHub info, for example:
 export const gitConfig = {
-  user: 'fuma-nama',
-  repo: 'fumadocs',
+  user: 'ShadyDonkey',
+  repo: 'portcullis',
   branch: 'main',
 };
+
+export const installCommand = `docker run -d --name portcullis \\
+  --restart unless-stopped \\
+  -v $(pwd)/data:/app/data \\
+  -e DISCORD_TOKEN=your-bot-token \\
+  ghcr.io/shadydonkey/portcullis:latest`;
 
 const getImageUrl = createGetUrl(docsImageRoute);
 
 export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
-  const segments = [...page.slugs, 'image.webp'];
-
-  return { segments, url: getImageUrl(segments, page.locale) };
+  return getImageUrl([...page.slugs, 'image.webp'], page.locale);
 }

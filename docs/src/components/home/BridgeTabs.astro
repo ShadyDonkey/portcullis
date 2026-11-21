@@ -1,0 +1,55 @@
+---
+const jetstreamCode = `<span class="t">[bridges.jetstream]</span>
+<span class="k">enabled</span>  <span class="p">=</span> <span class="n">true</span>
+<span class="k">url</span>      <span class="p">=</span> <span class="s">"\${NATS_URL}"</span>
+<span class="k">username</span> <span class="p">=</span> <span class="s">"\${NATS_USERNAME}"</span>
+<span class="k">password</span> <span class="p">=</span> <span class="s">"\${NATS_PASSWORD}"</span>`;
+
+const webhookCode = `<span class="t">[bridges.webhook]</span>
+<span class="k">enabled</span> <span class="p">=</span> <span class="n">true</span>
+<span class="k">url</span>     <span class="p">=</span> <span class="s">"\${WEBHOOK_URL}"</span>`;
+---
+
+<section class="sec">
+  <div class="wrap">
+    <div class="eyebrow">Bridges</div>
+    <h2>Pick your bridge.</h2>
+    <p class="sub">A bridge is where events go. Turn on one or both.</p>
+    <div class="tabset">
+      <input type="radio" name="b" id="t-js" checked />
+      <input type="radio" name="b" id="t-wh" />
+      <div class="tablist">
+        <label for="t-js">JetStream (NATS)</label>
+        <label for="t-wh">Webhook</label>
+      </div>
+      <div class="panel p-js">
+        <div>
+          <ul class="facts">
+            <li><span>Events land on <code>events.&lt;TYPE&gt;</code> in the <code>DISCORD_EVENTS</code> stream.</span></li>
+            <li><span>Workers ack each event. Acked events are removed.</span></li>
+            <li><span>Add workers to one consumer and they split the load.</span></li>
+          </ul>
+          <a class="more" href="/docs/bridges/jetstream">JetStream guide &rarr;</a>
+        </div>
+        <figure class="pc-code">
+          <figcaption>config.toml<button class="pc-copy" data-copy>Copy</button></figcaption>
+          <pre set:html={jetstreamCode}></pre>
+        </figure>
+      </div>
+      <div class="panel p-wh">
+        <div>
+          <ul class="facts">
+            <li><span>Portcullis POSTs each event to your URL.</span></li>
+            <li><span>Answer with any 2xx and it moves on.</span></li>
+            <li><span>A 429 or a failed connection is retried.</span></li>
+          </ul>
+          <a class="more" href="/docs/bridges/webhook">Webhook guide &rarr;</a>
+        </div>
+        <figure class="pc-code">
+          <figcaption>config.toml<button class="pc-copy" data-copy>Copy</button></figcaption>
+          <pre set:html={webhookCode}></pre>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+---
+title: Sharding and resume
+description: Shard count, identify budget, and what restarts do to sessions.
+---
+
+Portcullis asks Discord's `/gateway/bot` for the recommended shard count at every startup and runs that many.
+`shard_count_override` pins your number instead, warning when Discord thinks it is too few. One of the two keys must
+be set. Both fails startup.
+
+It checks the daily identify budget first and refuses to start unless `shards + 10` identifies remain. Discord's
+reported concurrency sets the pace: one identify per slot every 5.5 seconds.
+
+Each shard stores session ID, resume URL, and last sequence in the state file (`data/state.db`). Same intents and
+shard count on restart means every shard resumes. Change either and Portcullis wipes stored sessions and identifies
+fresh. Discord can invalidate a session on its own. That shard re-identifies alone.
+
+A locked state file means a second instance points at the same file, so Portcullis will not start. An unreadable one
+gets moved aside with a timestamp and everything starts fresh.
+
+## Resharding
+
+Every `reshard_check_interval`, Portcullis compares the running shard count with Discord's recommendation. On a
+mismatch it brings up the new shard set and cuts over without downtime. The override pins a fixed count and skips
+the check.

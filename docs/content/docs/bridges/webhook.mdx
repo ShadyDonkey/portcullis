@@ -1,0 +1,73 @@
+---
+title: Webhook
+description: One POST per event, retried on 429 and dead connections.
+---
+
+Portcullis POSTs each event to your URL with the body unchanged from Discord.
+
+<Glance items={[
+  { label: 'Method', value: 'POST' },
+  { label: 'Success', value: 'any 2xx' },
+  { label: 'Retried', value: '429, dead link' },
+  { label: 'Timeout', value: '5s / 3s' },
+]} />
+
+## What it sends
+
+<Flow nodes={[
+  { label: 'Portcullis', sub: 'POST', hot: true },
+  { label: 'Your server', sub: 'answer 2xx' },
+  { label: 'Workers', sub: 'handle event' },
+]} />
+
+One `POST` per event. URL is `url`, or `url/EVENT_NAME` with `event_in_path = true`, percent-escaped, query string kept. Always headers: `Content-Type: application/json`, `User-Agent: portcullis`, `Discord-Event`, `Discord-Shard`, `Discord-Sequence`. With `auth.key` set, the auth header carries the key.
+
+```http title="request"
+POST /hook HTTP/1.1
+Content-Type: application/json
+User-Agent: portcullis
+Discord-Event: MESSAGE_CREATE
+Discord-Shard: 0
+Discord-Sequence: 123
+X-API-Key: your-key
+
+{"t": "MESSAGE_CREATE", ...}
+```
+
+What to send back:
+
+- Any 2xx and Portcullis moves on. The body is ignored, up to 64 KiB drains first.
+- A 429 gets retried. `Retry-After` in seconds or HTTP-date form, capped at 30 seconds, up to `max_retries`.
+- Anything else drops the event on the spot, logged with the first 512 bytes of the body.
+- Dead connections and timeouts retry too, up to `max_retries`, backing off 250 ms to 5 s.
+
+<Callout title="Heads up">
+Nothing re-delivers a dropped event. Answer 429 when you want it re-sent.
+</Callout>
+
+## Config
+
+```toml title="config.toml"
+[bridges.webhook]
+enabled = true
+url = "${WEBHOOK_URL}"
+# event_in_path = false
+# fire_and_forget = false
+# max_retries = 3
+
+[bridges.webhook.auth]
+# key = "${WEBHOOK_KEY}"
+# header = "X-API-Key"
+```
+
+5 seconds per request, 3 to connect. With `fire_and_forget = true` the bridge sends the POST and never looks back: no retries, no logs, no drop counts.
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | yes | At least one bridge must be enabled. |
+| `url` | none | yes | `http` or `https` URL with a host. Expands `${VAR}`. |
+| `event_in_path` | `false` | no | `true` posts to `url/EVENT_NAME` instead of `url`. |
+| `fire_and_forget` | `false` | no | `true` ignores the response entirely. |
+| `max_retries` | `3` | no | Retries per event. 0 to 10. |
+| `auth.key` | none | no | No key disables auth. |
+| `auth.header` | `X-API-Key` | no | Letters, numbers, dashes, underscores. |

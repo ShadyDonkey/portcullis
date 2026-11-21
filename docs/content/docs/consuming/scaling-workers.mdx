@@ -1,0 +1,18 @@
+---
+title: Scaling workers
+description: One durable consumer, N workers, no extra Gateway connections.
+---
+
+Work-queue retention hands each message to exactly one consumer and removes it on ack. Point N workers at the same
+durable name and they split the delivery.
+[NATS JetStream durable consumers](https://docs.nats.io/nats-concepts/jetstream/consumers) behave like a queue.
+Adding a worker is a restart, not a migration. The Gateway connections never notice.
+
+Set `AckWait` above your worst case per event, retries included. A worker dying mid-event leaves the message
+unacked. It comes back after the wait, and the price is occasionally doing an event twice.
+
+One stream hands each message to one consumer, so independent consumers cannot each get a copy. Either run the
+webhook bridge alongside JetStream and give each system its own receiver, or fan out inside the one consumer and
+ack once every destination has the event.
+
+Ack what you handled. Terminate what you will never process. Let the ack wait handle crashes.

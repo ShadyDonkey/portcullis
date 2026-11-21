@@ -1,0 +1,5 @@
+{
+  "title": "How it works",
+  "defaultOpen": false,
+  "pages": ["events", "delivery", "sharding-and-resume"]
+}

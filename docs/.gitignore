@@ -3,6 +3,9 @@ dist/
 # generated types
 .astro/
 
+# generated docs content
+content/docs/project/changelog.mdx
+
 # dependencies
 node_modules/
 

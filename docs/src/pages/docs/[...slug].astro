@@ -3,7 +3,8 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import Layout from '@/layouts/Layout.astro';
 import { Docs } from '@/components/docs';
 import { source } from '@/lib/source';
-import { getPageImageUrl, gitConfig } from '@/lib/shared';
+import { getPageImageUrl } from '@/lib/shared';
+import { findNeighbour } from 'fumadocs-core/page-tree';
 
 export const prerender = true;
 
@@ -18,13 +19,25 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { page } = Astro.props;
 const { body: Content, toc } = await page.data.load();
-const pageTree = await source.serializePageTree(source.getPageTree());
+const pageTreeData = await source.getPageTree();
+const pageTree = await source.serializePageTree(pageTreeData);
+
+const toFooterItem = (item: { name: string; description?: string; url: string } | undefined) =>
+  item === undefined ? undefined : { name: item.name, description: item.description, url: item.url };
+
+const neighbours = findNeighbour(pageTreeData, page.url);
+const footer = {
+  items: {
+    previous: toFooterItem(neighbours.previous),
+    next: toFooterItem(neighbours.next),
+  },
+};
 ---
 
 <Layout
   title={page.data.title}
   description={page.data.description}
-  image={getPageImageUrl(page).url}
+  image={getPageImageUrl(page)}
 >
   <Docs
     client:load
@@ -35,8 +48,7 @@ const pageTree = await source.serializePageTree(source.getPageTree());
     title={page.data.title}
     description={page.data.description}
     toc={toc}
-    markdownUrl={`${page.url}.md`}
-    githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(page.path)}`}
+    footer={footer}
   >
     <Content />
   </Docs>

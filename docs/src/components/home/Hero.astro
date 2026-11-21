@@ -1,0 +1,71 @@
+---
+import { installCommand } from '@/lib/shared';
+---
+
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="gridline" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <h1>Hold the <em>gate.</em></h1>
+      <p class="lede">
+        Portcullis keeps your bot's Discord connection alive and hands every event to <b>NATS</b>, a <b>webhook</b>,
+        or both. Restart your bot all day. The connection stays up.
+      </p>
+      <div class="install">
+        <span class="pr">$</span>
+        <pre>{installCommand}</pre>
+        <button class="pc-copy" data-copy>Copy</button>
+      </div>
+      <div class="btns">
+        <a class="btn p" href="/docs/getting-started">Get started</a>
+        <a class="btn s" href="/docs">Read the docs</a>
+      </div>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 400 450" role="img" aria-label="A portcullis gate under a stone arch, lit by firelight">
+        <defs>
+          <clipPath id="open"><path d="M54 430V190a146 146 0 0 1 292 0v240z"></path></clipPath>
+          <radialGradient id="fire" cx="50%" cy="86%" r="62%">
+            <stop offset="0" stop-color="#ffb347" stop-opacity=".95"></stop>
+            <stop offset=".35" stop-color="#ff7a24" stop-opacity=".55"></stop>
+            <stop offset="1" stop-color="#ff5a14" stop-opacity="0"></stop>
+          </radialGradient>
+          <linearGradient id="ironv" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#a8642c"></stop>
+            <stop offset=".28" stop-color="#3b2a1e"></stop>
+            <stop offset="1" stop-color="#150f0b"></stop>
+          </linearGradient>
+          <linearGradient id="ironh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a8642c"></stop>
+            <stop offset=".35" stop-color="#3b2a1e"></stop>
+            <stop offset="1" stop-color="#150f0b"></stop>
+          </linearGradient>
+          <filter id="soft"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>
+        </defs>
+        <g clip-path="url(#open)">
+          <rect width="400" height="450" fill="#100b08"></rect>
+          <rect width="400" height="450" fill="url(#fire)"></rect>
+          <ellipse cx="200" cy="420" rx="150" ry="26" fill="#ffb347" opacity=".55" filter="url(#soft)"></ellipse>
+          <g>
+            <g id="bar"><path d="M-5 0h10v330l-5 40-5-40z" fill="url(#ironv)"></path></g>
+            <use href="#bar" x="80"></use><use href="#bar" x="120"></use><use href="#bar" x="160"></use><use href="#bar" x="200"></use><use href="#bar" x="240"></use><use href="#bar" x="280"></use><use href="#bar" x="320"></use>
+            <rect x="40" y="108" width="320" height="10" fill="url(#ironh)"></rect>
+            <rect x="40" y="184" width="320" height="10" fill="url(#ironh)"></rect>
+            <rect x="40" y="260" width="320" height="10" fill="url(#ironh)"></rect>
+            <g fill="#7a4a24" stroke="#1a110b" stroke-width="1">
+              <circle cx="80" cy="113" r="4.5"></circle><circle cx="120" cy="113" r="4.5"></circle><circle cx="160" cy="113" r="4.5"></circle><circle cx="200" cy="113" r="4.5"></circle><circle cx="240" cy="113" r="4.5"></circle><circle cx="280" cy="113" r="4.5"></circle><circle cx="320" cy="113" r="4.5"></circle>
+              <circle cx="80" cy="189" r="4.5"></circle><circle cx="120" cy="189" r="4.5"></circle><circle cx="160" cy="189" r="4.5"></circle><circle cx="200" cy="189" r="4.5"></circle><circle cx="240" cy="189" r="4.5"></circle><circle cx="280" cy="189" r="4.5"></circle><circle cx="320" cy="189" r="4.5"></circle>
+              <circle cx="80" cy="265" r="4.5"></circle><circle cx="120" cy="265" r="4.5"></circle><circle cx="160" cy="265" r="4.5"></circle><circle cx="200" cy="265" r="4.5"></circle><circle cx="240" cy="265" r="4.5"></circle><circle cx="280" cy="265" r="4.5"></circle><circle cx="320" cy="265" r="4.5"></circle>
+            </g>
+          </g>
+        </g>
+        <path d="M40 440V190a160 160 0 0 1 320 0v250" fill="none" stroke="#1a1410" stroke-width="32"></path>
+        <path d="M40 440V190a160 160 0 0 1 320 0v250" fill="none" stroke="#3a2c21" stroke-width="30" stroke-dasharray="46 4"></path>
+        <path d="M54 430V190a146 146 0 0 1 292 0v240" fill="none" stroke="#ff9a3d" stroke-opacity=".55" stroke-width="1.5"></path>
+        <path d="M26 440V190a174 174 0 0 1 348 0v250" fill="none" stroke="#5a4535" stroke-opacity=".6" stroke-width="1"></path>
+        <g fill="#ffb347" filter="url(#soft)"><circle cx="60" cy="90" r="2.2"></circle><circle cx="332" cy="60" r="1.8"></circle><circle cx="372" cy="150" r="2.4"></circle><circle cx="24" cy="210" r="1.6"></circle><circle cx="300" cy="22" r="1.4"></circle><circle cx="110" cy="34" r="1.5"></circle></g>
+      </svg>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,28 @@
+---
+import Mark from './Mark.astro';
+import { gitConfig } from '@/lib/shared';
+
+const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+---
+
+<header class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="/"><Mark idPrefix="nav" size={26} />Portcullis</a>
+    <nav><a href="/docs">Docs</a><a href={repoUrl} rel="noreferrer" target="_blank">GitHub</a></nav>
+    <div class="sp"></div>
+    <button type="button" class="search" data-open-search aria-label="Search docs">
+      Search docs <kbd>Ctrl K</kbd>
+    </button>
+    <button type="button" class="search-mobile" data-open-search aria-label="Search docs">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  for (const trigger of document.querySelectorAll('[data-open-search]')) {
+    trigger.addEventListener('click', () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, metaKey: true, bubbles: true }));
+    });
+  }
+</script>

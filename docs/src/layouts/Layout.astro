@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import SiteNav from '@/components/SiteNav.astro';
 import '@/styles/global.css';
 
 interface Props {
@@ -9,19 +10,53 @@ interface Props {
 }
 
 const { title, description, image } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/+$/, '');
+const canonical = new URL(path === '' ? '/' : `${path}/`, Astro.site).toString();
+const isNotFoundPage = path === '/404';
+const absoluteImage = image === undefined ? undefined : new URL(image, Astro.site).toString();
 ---
 
-<html lang="en" transition:animate="none">
+<html lang="en" class="dark" style="color-scheme: dark" transition:animate="none" suppressHydrationWarning>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {!isNotFoundPage && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0a09" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {image && <meta property="og:image" content={image} />}
+    {absoluteImage && <meta property="og:image" content={absoluteImage} />}
+    {absoluteImage && <meta name="twitter:card" content="summary_large_image" />}
+    {absoluteImage && <meta name="twitter:image" content={absoluteImage} />}
     <ClientRouter />
   </head>
   <body class="flex flex-col min-h-screen">
+    <SiteNav />
     <slot />
+    <script>
+      for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+        if (button.closest('figure.shiki')) continue;
+        const root = button.closest<HTMLElement>('.install, .pc-code');
+        const pre = root?.querySelector('pre');
+        const text = pre?.textContent?.trim() ?? '';
+        if (!text) continue;
+
+        button.addEventListener('click', () => {
+          const done = () => {
+            button.textContent = 'Copied';
+            window.setTimeout(() => {
+              button.textContent = 'Copy';
+            }, 1600);
+          };
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(done, done);
+          } else {
+            done();
+          }
+        });
+      }
+    </script>
   </body>
 </html>

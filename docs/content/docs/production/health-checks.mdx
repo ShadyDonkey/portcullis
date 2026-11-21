@@ -1,0 +1,23 @@
+---
+title: Health checks
+description: Routes, the auth header, and what to point an orchestrator at.
+---
+
+Enable `[http]` and Portcullis serves three routes on `listen` (default `:3333`).
+
+| Route | Purpose |
+| --- | --- |
+| `GET /healthz` | Alive. 200 when the process runs. |
+| `GET /readyz` | Ready. 200 when sessions are connected. |
+| `GET /stats` | Counters and gauges. Registered when `show_stats` is on. |
+
+Auth on means every route needs the header, unless that route opts out with `disable_auth`.
+
+```bash title="curl"
+curl -H "X-API-Key: $HTTP_AUTH_KEY" http://localhost:3333/healthz
+curl -H "X-API-Key: $HTTP_AUTH_KEY" http://localhost:3333/readyz
+```
+
+One toggle in `[http.auth]` switches auth off for everything. No key configured means Portcullis generates one once and saves it in the state database. The check is a plain header value comparison.
+
+Liveness goes at `/healthz`, readiness at `/readyz`. A container failing readiness keeps sessions on disk and resumes on return, as long as intents and shard count did not change.

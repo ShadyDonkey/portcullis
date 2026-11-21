@@ -8,14 +8,14 @@ intents = [
 #api_base_url="https://discord.com/api" # optional: route the /gateway/bot lookup through a proxy (e.g. nirn)
 
 [discord.sharding]
-#shard_count_override=100 # overrides and disables the internal resharding
+#shard_count_override=100 # uses a fixed shard count instead of Discord's recommended count
 reshard_check_interval="24h"
 
 [portcullis]
 publish = [
     "MESSAGE_CREATE",
     "MESSAGE_DELETE",
-    # "*" # all events retrived to be published
+    # "*" # all events received to be published
 ]
 #state_path="data/state.db"
 
@@ -41,8 +41,8 @@ password="${NATS_PASSWORD}"
 [bridges.jetstream.stream]
 #name="DISCORD_EVENTS" # optional
 #subject_prefix="events" # optional
-#max_age="24h" # optional
-#max_bytes="1GB" # optional
+#max_age="2h" # optional
+#max_bytes="256MB" # optional
 
 [http]
 enabled=false

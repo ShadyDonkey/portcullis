@@ -1,0 +1,40 @@
+---
+interface Props {
+  idPrefix?: string;
+  size?: number;
+  class?: string;
+}
+
+const { idPrefix = 'mk', size = 28, class: className = '' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+  width={size}
+  height={size}
+  class={className}
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={`${idPrefix}-gd`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffa63d"></stop>
+      <stop offset="1" stop-color="#e2501a"></stop>
+    </linearGradient>
+    <linearGradient id={`${idPrefix}-g`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc766"></stop>
+      <stop offset="1" stop-color="#ff6b2c"></stop>
+    </linearGradient>
+  </defs>
+  <path d="M8 3h48l5 5v30L32 61 3 38V8z" fill={`url(#${idPrefix}-gd)`}></path>
+  <path d="M8 3h48l5 5" fill="none" stroke="#ffd9a0" stroke-opacity=".55" stroke-width="1.2"></path>
+  <path d="M12 12h40v24L32 52 12 36z" fill="#0c0a09"></path>
+  <g fill={`url(#${idPrefix}-g)`}>
+    <path d="M17 12h3.4v22l-1.7 4-1.7-4z"></path>
+    <path d="M24 12h3.4v26l-1.7 4-1.7-4z"></path>
+    <path d="M30.3 12h3.4v30l-1.7 4-1.7-4z"></path>
+    <path d="M36.6 12h3.4v26l-1.7 4-1.7-4z"></path>
+    <path d="M43.6 12h3.4v22l-1.7 4-1.7-4z"></path>
+    <rect x="12" y="20" width="40" height="3"></rect>
+  </g>
+</svg>

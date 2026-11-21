@@ -20,7 +20,6 @@ Overall Portcullis gets you:
 - Multiple bridges which allows you to handle the same event in multiple ways
 - No payload modification, what Discord sends is what is published
 - Built in OTel support and Sentry-compatible provider support
-- HTTP server to get health of system and shards as well as send commands to the gateway
 
 ## Understanding the stream
 
@@ -48,13 +47,14 @@ Overall Portcullis gets you:
 
 ## Bridges
 ### Webhook
-When using the webhook bridge, Portcullis expects either a 2xx or 429 when "fire and forget" is disabled. 
+When using the webhook bridge, Portcullis retries 429 responses and failed connections when "fire and forget" is disabled. 
 
 When a 2xx status code is received Portcullis assumes a successful call. It does not check the body of the response.
 
 429 looks for `Retry-After` header defaulting to zero. `Retry-After` can be HTTP time handled by 
-[`http.ParseTime`](https://pkg.go.dev/net/http#ParseTime) or seconds to wait. After configured `max_retries` it will
-drop and log. You should use 429 for whenever an error occurs and you want Portcullis to send it again.
+[`http.ParseTime`](https://pkg.go.dev/net/http#ParseTime) or seconds to wait. Failed connections are retried with a 
+backoff starting at 250ms and capped at 5s. After configured `max_retries` it will drop and log. You should use 429 
+for whenever an error occurs and you want Portcullis to send it again.
 
 Any other status code is simply logged with a snippet of the body provided.
 

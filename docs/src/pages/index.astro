@@ -1,20 +1,25 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import { Home } from '@/components/home';
-import { docsRoute } from '@/lib/shared';
+import Hero from '@/components/home/Hero.astro';
+import HowItWorks from '@/components/home/HowItWorks.astro';
+import Features from '@/components/home/Features.astro';
+import BridgeTabs from '@/components/home/BridgeTabs.astro';
+import Closing from '@/components/home/Closing.astro';
+import Footer from '@/components/home/Footer.astro';
 ---
 
-<Layout title="Fumadocs on Astro" description="The truly flexible docs framework on React.js.">
+<Layout
+  title="Portcullis"
+  description="Portcullis keeps your bot's Discord connection alive and hands every event to NATS, a webhook, or both."
+  image="/og/docs/image.webp"
+>
   <Home client:load pathname={Astro.url.pathname} params={Astro.params}>
-    <div class="p-4 flex flex-col items-center justify-center text-center flex-1">
-      <h1 class="text-xl font-bold mb-2">Fumadocs on Astro.</h1>
-      <p class="text-fd-muted-foreground mb-4">The truly flexible docs framework on React.js.</p>
-      <a
-        class="text-sm bg-fd-primary text-fd-primary-foreground rounded-full font-medium px-4 py-2.5"
-        href={docsRoute}
-      >
-        Open Docs
-      </a>
-    </div>
+    <Hero />
+    <HowItWorks />
+    <Features />
+    <BridgeTabs />
+    <Closing />
+    <Footer />
   </Home>
 </Layout>
