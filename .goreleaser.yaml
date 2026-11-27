@@ -1,0 +1,57 @@
+version: 2
+project_name: portcullis
+
+builds:
+  - id: portcullis
+    main: ./cmd/portcullis
+    binary: portcullis
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/ShadyDonkey/portcullis/internal/build.version={{.Version}}
+      - -X github.com/ShadyDonkey/portcullis/internal/build.commit={{.ShortCommit}}
+      - -X github.com/ShadyDonkey/portcullis/internal/build.channel={{ if .IsSnapshot }}dev{{ else if .Prerelease }}rc{{ else }}release{{ end }}
+
+archives:
+  - id: portcullis
+    formats: [tar.gz]
+#    format_overrides:
+#      - goos: windows
+#        formats: [zip]
+    name_template: "{{.ProjectName}}_{{.Version}}_{{.Os}}_{{.Arch}}"
+    files:
+      - LICENSE
+      - README.md
+      - data/config.toml.example
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  disable: true
+
+release:
+  mode: keep-existing
+  prerelease: auto
+
+dockers_v2:
+  - id: portcullis
+    dockerfile: Dockerfile
+    ids:
+      - portcullis
+    images:
+      - ghcr.io/shadydonkey/portcullis
+    tags:
+      - "v{{.Version}}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64

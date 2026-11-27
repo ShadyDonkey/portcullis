@@ -1,0 +1,11 @@
+{
+  "release-type": "go",
+  "bump-minor-pre-major": true,
+  "include-v-in-tag": true,
+  "packages": {
+    ".": {
+      "package-name": "portcullis",
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}
