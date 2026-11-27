@@ -197,7 +197,14 @@ func (s *Shard) readLoop(ctx context.Context, errChan chan<- error) {
 		}
 
 		if env.op == gateway.OpHeartbeatAck {
+			ackAt := time.Now()
 			s.ackReceived.Store(true)
+			s.lastAckAt.Store(ackAt.UnixNano())
+
+			if sentAt := s.heartbeatSentAt.Load(); sentAt != 0 {
+				s.lastRTT.Store(ackAt.UnixNano() - sentAt)
+			}
+
 			framepool.Put(frame)
 			continue
 		}
@@ -207,6 +214,7 @@ func (s *Shard) readLoop(ctx context.Context, errChan chan<- error) {
 				return
 			}
 
+			s.lastEventAt.Store(readDone.UnixNano())
 			metrics.Dispatch(env.eventType, time.Since(readDone))
 
 			continue

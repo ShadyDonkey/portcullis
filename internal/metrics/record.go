@@ -44,7 +44,7 @@ func Published(bridge, eventType string) {
 func Dispatch(eventType string, d time.Duration) {
 	dispatchDuration.Record(
 		measureCtx,
-		float64(d)/float64(time.Millisecond),
+		d.Seconds(),
 		otelmetric.WithAttributes(attribute.String("event_type", eventType)),
 	)
 }
@@ -59,7 +59,7 @@ func Payload(bridge string, size int) {
 func Ack(bridge, eventType string, d time.Duration) {
 	ackDuration.Record(
 		measureCtx,
-		float64(d)/float64(time.Millisecond),
+		d.Seconds(),
 		otelmetric.WithAttributes(attribute.String("bridge", bridge), attribute.String("event_type", eventType)),
 	)
 }

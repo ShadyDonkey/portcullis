@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/ShadyDonkey/portcullis/internal/build"
 	"github.com/ShadyDonkey/portcullis/internal/config"
 	"github.com/ShadyDonkey/portcullis/internal/gateway"
 	"github.com/ShadyDonkey/portcullis/internal/metrics"
@@ -25,6 +26,14 @@ func main() {
 }
 
 func run() (returnErr error) {
+	// startedAt := time.Now()
+
+	if err := build.Validate(); err != nil {
+		return err
+	}
+
+	buildInfo := build.Get()
+
 	if err := registerBridges(); err != nil {
 		return err
 	}
@@ -37,6 +46,14 @@ func run() (returnErr error) {
 	logger := newLogger(cfg.Log)
 	slog.SetDefault(logger)
 
+	slog.Info(
+		"Starting portcullis",
+		"version", buildInfo.Version,
+		"channel", buildInfo.Channel,
+		"commit", buildInfo.Commit,
+		"go_version", buildInfo.GoVersion,
+	)
+
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
@@ -44,6 +61,8 @@ func run() (returnErr error) {
 		ctx, logger, observability.Config{
 			OtelEnabled:   cfg.Observability.OtelEnabled,
 			SentryEnabled: cfg.Observability.SentryEnabled,
+			SentryRelease: "portcullis@" + buildInfo.Version,
+			SentryChannel: buildInfo.Channel,
 			LogLevel:      cfg.Log.Level,
 		},
 	)
@@ -94,6 +113,8 @@ func run() (returnErr error) {
 	if err != nil {
 		return err
 	}
+
+	// gatewayBotAt := time.Now()
 
 	slog.DebugContext(ctx, "fetched gateway bot info", "resp", info)
 
@@ -170,15 +191,8 @@ func run() (returnErr error) {
 	if err := metrics.RegisterGauges(
 		meter,
 		metrics.Sources{
-			ShardUp: func() map[int]bool {
-				statuses := shardManager.Statuses()
-				up := make(map[int]bool, len(statuses))
-				for id, status := range statuses {
-					up[id] = status == shard.StatusRunning
-				}
-				return up
-			},
-			InFlightBytes: fanout.InFlightBytes,
+			Shards:  shardManager.GaugeSummary,
+			Bridges: fanout.GaugeSummary,
 		},
 	); err != nil {
 		return err
@@ -202,10 +216,6 @@ func run() (returnErr error) {
 				}
 			}
 		}()
-	}
-
-	if cfg.HTTP.Enabled {
-		// TODO: this
 	}
 
 	var runErr error

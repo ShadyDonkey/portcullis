@@ -20,6 +20,11 @@ func (m *Manager) supervise(ctx context.Context, id int, ms *managedShard) {
 		startedAt := time.Now()
 		err = ms.shard.Start(ctx)
 
+		if gatewayClose, ok := errors.AsType[*gateway.CloseError](err); ok {
+			ms.lastCloseCode.Store(int32(gatewayClose.Code))
+			ms.lastCloseAt.Store(time.Now().UnixNano())
+		}
+
 		if closeErr := ms.shard.Close(); closeErr != nil && err == nil {
 			slog.ErrorContext(ctx, "failed to close shard", "shard_id", id, "err", closeErr)
 		}
@@ -80,12 +85,14 @@ func (m *Manager) supervise(ctx context.Context, id int, ms *managedShard) {
 		ms.shard = shard
 		m.mu.Unlock()
 
+		ms.reconnects.Add(1)
 		metrics.ShardReconnect(id)
 	}
 
 	ms.cancel()
 	m.mu.Lock()
 	ms.err = err
+	ms.endedAt = time.Now()
 	m.mu.Unlock()
 
 	close(ms.done)

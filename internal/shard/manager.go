@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/ShadyDonkey/portcullis/internal/gateway"
@@ -30,10 +31,14 @@ type Config struct {
 }
 
 type managedShard struct {
-	shard  *Shard
-	cancel context.CancelFunc
-	done   chan struct{}
-	err    error
+	shard         *Shard
+	cancel        context.CancelFunc
+	done          chan struct{}
+	err           error
+	endedAt       time.Time
+	reconnects    atomic.Int64
+	lastCloseCode atomic.Int32
+	lastCloseAt   atomic.Int64
 }
 
 type Status int
@@ -44,6 +49,7 @@ const (
 	StatusStopped
 	StatusFailed
 	StatusReconnecting
+	StatusConnecting
 )
 
 func (s Status) String() string {
@@ -56,6 +62,8 @@ func (s Status) String() string {
 		return "failed"
 	case StatusReconnecting:
 		return "reconnecting"
+	case StatusConnecting:
+		return "connecting"
 	default:
 		return "unknown"
 	}
@@ -211,15 +219,18 @@ func statusOf(ms *managedShard) Status {
 		if ms.shard.connected.Load() {
 			return StatusRunning
 		}
+		if ms.reconnects.Load() == 0 {
+			return StatusConnecting
+		}
 		return StatusReconnecting
 	}
 }
 
 func (m *Manager) Status(id int) Status {
 	m.mu.Lock()
-	ms, exists := m.shards[id]
-	m.mu.Unlock()
+	defer m.mu.Unlock()
 
+	ms, exists := m.shards[id]
 	if !exists {
 		return StatusUnknown
 	}

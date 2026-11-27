@@ -8,14 +8,14 @@ intents = [
 #api_base_url="https://discord.com/api" # optional: route the /gateway/bot lookup through a proxy (e.g. nirn)
 
 [discord.sharding]
-#shard_count_override=100 # uses a fixed shard count instead of Discord's recommended count
+#shard_count_override=100 # overrides and disables internal resharding
 reshard_check_interval="24h"
 
 [portcullis]
 publish = [
     "MESSAGE_CREATE",
     "MESSAGE_DELETE",
-    # "*" # all events received to be published
+    # "*" # all events published
 ]
 #state_path="data/state.db"
 
@@ -42,19 +42,23 @@ password="${NATS_PASSWORD}"
 #name="DISCORD_EVENTS" # optional
 #subject_prefix="events" # optional
 #max_age="2h" # optional
-#max_bytes="256MB" # optional
+#max_bytes="1GB" # optional
 
 [http]
 enabled=false
 listen=":3333"
 
 [http.auth]
-key="${HTTP_AUTH_KEY}"
-#header="X-API-Key" # optional, override the default pattern
+enabled=true
+#key="${HTTP_AUTH_KEY}" # optional; when left unset and a route is protected a key is generated and shown at startup
+#header="X-API-Key" # optional, override the default header name
 
-[http.healthz]
-require_auth=true
-show_stats=false
+[http.zroutes]
+#disable_auth=false # when true, serves /healthz and /readyz without authentication
+
+[http.stats]
+#enabled=false # register the /stats endpoint
+#disable_auth=false # when true, serves /stats without authentication
 
 [observability] # defaults to everything disabled
 # Everything is fed from standard OTEL_* env vars

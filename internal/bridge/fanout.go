@@ -40,6 +40,13 @@ type runner struct {
 	inFlight atomic.Int64
 }
 
+type BridgeStatus struct {
+	Name          string
+	QueueDepth    int
+	InFlightBytes int64
+	Dead          bool
+}
+
 func NewFanout(entries []Entry, opts Options) (*Fanout, error) {
 	if len(entries) == 0 {
 		return nil, errors.New("bridge: fanout needs at least one bridge")
@@ -133,6 +140,17 @@ func (r *runner) deliverOnce(e *Event) (ok bool) {
 	return true
 }
 
+func (r *runner) inFlightBytes() int64 {
+	total := r.q.queuedBytes()
+	total += r.inFlight.Load()
+
+	if rep, ok := r.b.(InFlightReporter); ok {
+		total += rep.InFlightBytes()
+	}
+
+	return total
+}
+
 func (f *Fanout) Send(e *Event) {
 	defer func() {
 		FatalInvariant(f.fatal, f.logger, "fanout", "Send", recover())
@@ -147,18 +165,41 @@ func (f *Fanout) Send(e *Event) {
 	}
 }
 
-func (f *Fanout) InFlightBytes() int64 {
-	var total int64
+func (f *Fanout) Statuses() []BridgeStatus {
+	statuses := make([]BridgeStatus, 0, len(f.runners))
 	for _, r := range f.runners {
-		total += r.q.queuedBytes()
-		total += r.inFlight.Load()
-
-		if rep, ok := r.b.(InFlightReporter); ok {
-			total += rep.InFlightBytes()
+		dead := false
+		select {
+		case <-r.done:
+			dead = true
+		default:
 		}
+
+		statuses = append(
+			statuses, BridgeStatus{
+				Name:          r.name,
+				QueueDepth:    r.q.depth(),
+				InFlightBytes: r.inFlightBytes(),
+				Dead:          dead,
+			},
+		)
 	}
 
-	return total
+	return statuses
+}
+
+func (f *Fanout) GaugeSummary() metrics.BridgeSummary {
+	summary := metrics.BridgeSummary{
+		QueueDepth:    make(map[string]int64),
+		InFlightBytes: make(map[string]int64),
+	}
+
+	for _, bridgeStatus := range f.Statuses() {
+		summary.QueueDepth[bridgeStatus.Name] = int64(bridgeStatus.QueueDepth)
+		summary.InFlightBytes[bridgeStatus.Name] = bridgeStatus.InFlightBytes
+	}
+
+	return summary
 }
 
 func (f *Fanout) Close(ctx context.Context) error {

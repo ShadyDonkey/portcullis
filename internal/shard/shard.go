@@ -31,19 +31,25 @@ type controlMessage struct {
 }
 
 type Shard struct {
-	id           int
-	conn         *ws.Conn
-	control      chan controlMessage
-	ackReceived  atomic.Bool
-	connected    atomic.Bool
-	lastSequence atomic.Int64
-	token        string
-	intents      int
-	numShards    int
-	publisher    gateway.EventPublisher
-	sessionStore gateway.SessionStore
-	session      *gateway.Session
-	filter       gateway.EventFilter
+	id              int
+	conn            *ws.Conn
+	control         chan controlMessage
+	ackReceived     atomic.Bool
+	connected       atomic.Bool
+	lastSequence    atomic.Int64
+	stateSince      atomic.Int64
+	resumable       atomic.Bool
+	heartbeatSentAt atomic.Int64
+	lastRTT         atomic.Int64
+	lastAckAt       atomic.Int64
+	lastEventAt     atomic.Int64
+	token           string
+	intents         int
+	numShards       int
+	publisher       gateway.EventPublisher
+	sessionStore    gateway.SessionStore
+	session         *gateway.Session
+	filter          gateway.EventFilter
 }
 
 type ShardConfig struct {
@@ -113,6 +119,11 @@ func NewShard(ctx context.Context, config ShardConfig) (*Shard, error) {
 
 	shard.lastSequence.Store(lastSequence)
 	shard.ackReceived.Store(true)
+	shard.stateSince.Store(time.Now().UnixNano())
+
+	if session != nil {
+		shard.resumable.Store(true)
+	}
 
 	return shard, nil
 }
@@ -124,7 +135,10 @@ func (s *Shard) Close() error {
 func (s *Shard) Start(ctx context.Context) error {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	defer s.connected.Store(false)
+	defer func() {
+		s.connected.Store(false)
+		s.stateSince.Store(time.Now().UnixNano())
+	}()
 	defer s.persistSession(context.WithoutCancel(ctx))
 
 	errCh := make(chan error, 1)
@@ -223,12 +237,15 @@ func (s *Shard) handleControl(ctx, runCtx context.Context, m controlMessage, st 
 				ResumeGatewayURL: m.resumeGatewayURL,
 			}
 
+			s.resumable.Store(true)
 			s.connected.Store(true)
+			s.stateSince.Store(time.Now().UnixNano())
 			s.persistSession(ctx)
 			return nil
 
 		case dispatchResumed:
 			s.connected.Store(true)
+			s.stateSince.Store(time.Now().UnixNano())
 			slog.InfoContext(ctx, "session resumed", "shard_id", s.id)
 			return nil
 		}
@@ -239,6 +256,7 @@ func (s *Shard) handleControl(ctx, runCtx context.Context, m controlMessage, st 
 	case gateway.OpInvalidSession:
 		if !m.resumable {
 			s.session = nil
+			s.resumable.Store(false)
 			s.lastSequence.Store(0)
 		}
 

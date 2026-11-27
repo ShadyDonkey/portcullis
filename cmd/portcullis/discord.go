@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ShadyDonkey/portcullis/internal/build"
 	"github.com/ShadyDonkey/portcullis/internal/config"
 	"github.com/ShadyDonkey/portcullis/internal/gateway"
 	"github.com/carlmjohnson/requests"
@@ -22,11 +23,8 @@ const (
 	gatewayBotMaxAttempts   = 4
 	gatewayBotBaseBackoff   = 1 * time.Second
 	gatewayBotRetryAfterCap = 30 * time.Second
-
-	defaultDiscordAPIBase = "https://discord.com/api"
+	defaultDiscordAPIBase   = "https://discord.com/api"
 )
-
-var version = "dev"
 
 type sessionStartLimit struct {
 	Total          int `json:"total"`
@@ -42,13 +40,15 @@ type gatewayBotResponse struct {
 }
 
 func newDiscordClient(token string) *http.Client {
+	userAgent := fmt.Sprintf("DiscordBot (https://portcullisgw.com, %s)", build.Get().Version)
+
 	return &http.Client{
 		Timeout: 15 * time.Second,
 		Transport: Transport{
 			RoundTripper: http.DefaultTransport,
 			Headers: http.Header{
 				"Authorization": {fmt.Sprintf("Bot %s", token)},
-				"User-Agent":    {fmt.Sprintf("DiscordBot (https://portcullisgw.com, %s)", version)},
+				"User-Agent":    {userAgent},
 			},
 		},
 	}

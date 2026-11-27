@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/ShadyDonkey/portcullis/internal/bridge"
+	"github.com/ShadyDonkey/portcullis/internal/build"
 	"github.com/ShadyDonkey/portcullis/internal/metrics"
 )
 
@@ -46,6 +47,7 @@ type Bridge struct {
 	maxRetries    int
 	authHeader    string
 	authKey       string
+	userAgent     string
 	fail          *bridge.FailureLog
 	ctx           context.Context
 	cancel        context.CancelFunc
@@ -75,6 +77,7 @@ func newBridge(_ context.Context, c bridge.Config, env bridge.Env) (bridge.Bridg
 		eventInPath:   cfg.EventInPath,
 		fireAndForget: cfg.FireAndForget,
 		maxRetries:    cfg.MaxRetries,
+		userAgent:     "portcullis/" + build.Get().Version,
 		fail:          bridge.NewFailureLog(env.Logger),
 		ctx:           ctx,
 		cancel:        cancel,
@@ -139,7 +142,7 @@ func (b *Bridge) newRequest(e *bridge.Event) (*http.Request, error) {
 	}
 
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "portcullis")
+	req.Header.Set("User-Agent", b.userAgent)
 	req.Header.Set("Discord-Event", e.Type)
 	req.Header.Set("Discord-Shard", strconv.Itoa(e.Shard))
 	req.Header.Set("Discord-Sequence", strconv.Itoa(e.Sequence))

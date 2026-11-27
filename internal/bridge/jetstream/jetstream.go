@@ -164,7 +164,6 @@ func (b *Bridge) Deliver(e *bridge.Event) error {
 	}
 
 	eventType := e.Type
-	frameSize := len(e.Frame)
 
 	for b.js.PublishAsyncPending() >= publishMaxPending {
 		select {
@@ -193,9 +192,6 @@ func (b *Bridge) Deliver(e *bridge.Event) error {
 
 		return fmt.Errorf("publish %s: %w", subject, err)
 	}
-
-	metrics.Payload(b.name, frameSize)
-	metrics.Published(b.name, eventType)
 
 	return nil
 }
@@ -251,6 +247,8 @@ func (b *Bridge) onAck(_ natsjs.JetStream, msg *nats.Msg, _ *natsjs.PubAck) {
 	}()
 
 	if p, ok := b.take(msg.Data); ok {
+		metrics.Payload(b.name, len(p.event.Frame))
+		metrics.Published(b.name, p.event.Type)
 		metrics.Ack(b.name, p.event.Type, time.Since(p.enqueuedAt))
 		p.event.Release()
 	}

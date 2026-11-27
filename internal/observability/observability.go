@@ -22,6 +22,8 @@ import (
 type Config struct {
 	OtelEnabled   bool
 	SentryEnabled bool
+	SentryRelease string
+	SentryChannel string
 	LogLevel      slog.Leveler
 }
 
@@ -40,9 +42,15 @@ func Setup(ctx context.Context, base *slog.Logger, cfg Config) (*Observability, 
 	}
 
 	if cfg.SentryEnabled {
-		if err := sentry.Init(sentry.ClientOptions{}); err != nil {
+		if err := sentry.Init(sentry.ClientOptions{Release: cfg.SentryRelease}); err != nil {
 			return nil, fmt.Errorf("failed to start sentry: %w", err)
 		}
+
+		sentry.ConfigureScope(
+			func(scope *sentry.Scope) {
+				scope.SetTag("channel", cfg.SentryChannel)
+			},
+		)
 
 		o.sentry = true
 	}

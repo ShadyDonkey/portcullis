@@ -34,20 +34,38 @@ type PortcullisConfig struct {
 }
 
 type HTTPConfig struct {
-	Enabled bool           `toml:"enabled"`
-	Listen  string         `toml:"listen"`
-	Auth    HTTPAuthConfig `toml:"auth"`
-	Healthz HealthzConfig  `toml:"healthz"`
+	Enabled bool              `toml:"enabled"`
+	Listen  string            `toml:"listen"`
+	Auth    HTTPAuthConfig    `toml:"auth"`
+	ZRoutes HTTPZRoutesConfig `toml:"zroutes"`
+	Stats   HTTPStatsConfig   `toml:"stats"`
 }
 
 type HTTPAuthConfig struct {
-	Header string             `toml:"header"`
-	Key    cfgtypes.EnvSecret `toml:"key"`
+	Enabled bool               `toml:"enabled"`
+	Header  string             `toml:"header"`
+	Key     cfgtypes.EnvSecret `toml:"key"`
 }
 
-type HealthzConfig struct {
-	RequireAuth bool `toml:"require_auth"`
-	ShowStats   bool `toml:"show_stats"`
+type HTTPZRoutesConfig struct {
+	DisableAuth bool `toml:"disable_auth"`
+}
+
+type HTTPStatsConfig struct {
+	Enabled     bool `toml:"enabled"`
+	DisableAuth bool `toml:"disable_auth"`
+}
+
+func (c HTTPConfig) ZRoutesProtected() bool {
+	return c.Auth.Enabled && !c.ZRoutes.DisableAuth
+}
+
+func (c HTTPConfig) StatsProtected() bool {
+	return c.Auth.Enabled && !c.Stats.DisableAuth
+}
+
+func (c HTTPConfig) AnyProtected() bool {
+	return c.ZRoutesProtected() || (c.Stats.Enabled && c.StatsProtected())
 }
 
 type ObservabilityConfig struct {

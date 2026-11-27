@@ -50,6 +50,7 @@ func (b *ByteSize) String() string {
 type EnvVar struct {
 	value   string
 	missing []string
+	refs    bool
 }
 
 func (e *EnvVar) UnmarshalText(text []byte) error {
@@ -60,6 +61,10 @@ func (e *EnvVar) UnmarshalText(text []byte) error {
 
 	e.value = v
 	e.missing = missing
+	// A "$$" escape can also leave a literal "${" behind, but it always
+	// writes output, so refs is exact whenever the value ends up empty.
+	e.refs = strings.Contains(string(text), "${")
+
 	return nil
 }
 
@@ -69,6 +74,10 @@ func (e *EnvVar) String() string {
 
 func (e *EnvVar) Missing() []string {
 	return e.missing
+}
+
+func (e *EnvVar) Referenced() bool {
+	return e.refs
 }
 
 type EnvSecret struct {

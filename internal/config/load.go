@@ -21,12 +21,9 @@ func defaults() *Config {
 		},
 		HTTP: HTTPConfig{
 			Listen: ":3333",
-			Healthz: HealthzConfig{
-				RequireAuth: true,
-				ShowStats:   false,
-			},
 			Auth: HTTPAuthConfig{
-				Header: "X-API-Key",
+				Enabled: true,
+				Header:  "X-API-Key",
 			},
 		},
 		Log: LogConfig{

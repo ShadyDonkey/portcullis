@@ -108,7 +108,22 @@ func (c *Config) Validate() error {
 			)
 		}
 
-		required("http.auth.key", c.HTTP.Auth.Key.Missing(), c.HTTP.Auth.Key.IsEmpty())
+		if c.HTTP.AnyProtected() {
+			key := c.HTTP.Auth.Key
+			required("http.auth.key", key.Missing(), key.Referenced() && key.IsEmpty())
+		}
+
+		if !c.HTTP.Auth.Enabled && c.HTTP.ZRoutes.DisableAuth {
+			add("http.zroutes.disable_auth: requires http.auth.enabled = true")
+		}
+
+		if !c.HTTP.Auth.Enabled && c.HTTP.Stats.DisableAuth {
+			add("http.stats.disable_auth: requires http.auth.enabled = true")
+		}
+
+		if !c.HTTP.Stats.Enabled && c.HTTP.Stats.DisableAuth {
+			add("http.stats.disable_auth: requires http.stats.enabled = true")
+		}
 	}
 
 	if c.Observability.SentryEnabled && os.Getenv("SENTRY_DSN") == "" {

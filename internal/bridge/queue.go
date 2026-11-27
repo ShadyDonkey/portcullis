@@ -114,6 +114,13 @@ func (q *queue) queuedBytes() int64 {
 	return q.bytes
 }
 
+func (q *queue) depth() int {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+
+	return q.n
+}
+
 func (q *queue) takeOldestLocked() *Event {
 	e := q.ring[q.head]
 	q.ring[q.head] = nil

@@ -3,6 +3,7 @@ name: portcullis_dev
 services:
   nats:
     image: nats:2.14-alpine
+    profiles: ["nats"]
     ports:
       - "4222:4222"
       - "8222:8222"
@@ -20,6 +21,7 @@ services:
 
   lgtm:
     image: grafana/otel-lgtm:latest
+    profiles: ["metrics", "core"]
     ports:
       - "3000:3000"   # Grafana
       - "4317:4317"   # OTLP gRPC
@@ -27,6 +29,7 @@ services:
 
   glitchtip-db:
     image: postgres:18
+    profiles: ["metrics"]
     command: -c max_locks_per_transaction=512
     environment:
       POSTGRES_HOST_AUTH_METHOD: "trust"
@@ -35,6 +38,7 @@ services:
 
   glitchtip:
     image: glitchtip/glitchtip:7
+    profiles: ["metrics"]
     depends_on: [ glitchtip-db ]
     ports:
       - "8000:8000"

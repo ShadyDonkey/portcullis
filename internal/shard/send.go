@@ -29,6 +29,8 @@ func (s *Shard) sendHeartbeat(ctx context.Context) error {
 		Data: s.lastSequencePtr(),
 	}
 
+	s.heartbeatSentAt.Store(time.Now().UnixNano())
+
 	return s.conn.WriteJSON(ctx, payload)
 }
 
