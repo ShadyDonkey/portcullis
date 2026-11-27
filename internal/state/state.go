@@ -12,10 +12,17 @@ type Global struct {
 }
 
 type Store interface {
+	HTTPStore
 	GetSession(shardID int) (*gateway.Session, error)
 	PutSession(shardID int, session gateway.Session) error
 	DeleteSession(shardID int) error
 	GetGlobal() (*Global, error)
 	PutGlobal(global Global) error
 	Close(ctx context.Context) error
+}
+
+type HTTPStore interface {
+	GetHTTPAuthDigest() (digest []byte, found bool, err error)
+	PutHTTPAuthDigest(digest []byte) error
+	DeleteHTTPAuthDigest() error
 }

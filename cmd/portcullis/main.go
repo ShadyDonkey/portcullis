@@ -26,7 +26,7 @@ func main() {
 }
 
 func run() (returnErr error) {
-	// startedAt := time.Now()
+	startedAt := time.Now()
 
 	if err := build.Validate(); err != nil {
 		return err
@@ -114,7 +114,7 @@ func run() (returnErr error) {
 		return err
 	}
 
-	// gatewayBotAt := time.Now()
+	gatewayBotAt := time.Now()
 
 	slog.DebugContext(ctx, "fetched gateway bot info", "resp", info)
 
@@ -198,6 +198,27 @@ func run() (returnErr error) {
 		return err
 	}
 
+	httpSrv, err := startHTTPServer(
+		cfg, store, shardManager, fanout, numShards, intents, info, gatewayBotAt, startedAt,
+	)
+	if err != nil {
+		return err
+	}
+
+	var shutdownHTTPOnce sync.Once
+	shutdownHTTP := func() {
+		shutdownHTTPOnce.Do(
+			func() {
+				if httpSrv != nil {
+					if err := httpSrv.Shutdown(); err != nil {
+						slog.Warn("failed to shut down http server cleanly", "err", err)
+					}
+				}
+			},
+		)
+	}
+	defer shutdownHTTP()
+
 	if err := shardManager.Start(ctx); err != nil {
 		slog.ErrorContext(ctx, "failed to start shard manager", "err", err)
 		return err
@@ -231,9 +252,15 @@ func run() (returnErr error) {
 	}
 
 	stop()
+
+	if httpSrv != nil {
+		httpSrv.MarkShuttingDown()
+	}
+
 	shardManager.Shutdown()
 	closeStore()
 	closeFanout()
+	shutdownHTTP()
 
 	return runErr
 

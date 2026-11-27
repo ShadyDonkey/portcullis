@@ -1,7 +1,9 @@
 package state
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -30,6 +32,7 @@ var (
 	bucketMeta     = []byte("meta")
 	keyGlobal      = []byte("state")
 	keySchema      = []byte("schema")
+	keyHTTPAuth    = []byte("http_auth_digest")
 	errClosed      = errors.New("state store is closed")
 )
 
@@ -284,6 +287,78 @@ func (b *Bolt) PutGlobal(global Global) error {
 	b.requestFlush()
 
 	return nil
+}
+
+func (b *Bolt) GetHTTPAuthDigest() ([]byte, bool, error) {
+	var digest []byte
+	found := false
+
+	b.mu.Lock()
+
+	if b.closed {
+		b.mu.Unlock()
+		return nil, false, errClosed
+	}
+
+	b.mu.Unlock()
+	err := b.db.View(
+		func(tx *bbolt.Tx) error {
+			v := tx.Bucket(bucketMeta).Get(keyHTTPAuth)
+
+			if v == nil {
+				return nil
+			}
+
+			if len(v) != sha256.Size {
+				return fmt.Errorf("stored http auth digest has wrong length: %d", len(v))
+			}
+
+			digest = bytes.Clone(v)
+			found = true
+
+			return nil
+		},
+	)
+
+	return digest, found, err
+}
+
+func (b *Bolt) PutHTTPAuthDigest(digest []byte) error {
+	if len(digest) != sha256.Size {
+		return fmt.Errorf("http auth digest must be %d bytes, got %d", sha256.Size, len(digest))
+	}
+
+	b.mu.Lock()
+
+	if b.closed {
+		b.mu.Unlock()
+		return errClosed
+	}
+
+	b.mu.Unlock()
+
+	return b.db.Update(
+		func(tx *bbolt.Tx) error {
+			return tx.Bucket(bucketMeta).Put(keyHTTPAuth, digest)
+		},
+	)
+}
+
+func (b *Bolt) DeleteHTTPAuthDigest() error {
+	b.mu.Lock()
+
+	if b.closed {
+		b.mu.Unlock()
+		return errClosed
+	}
+
+	b.mu.Unlock()
+
+	return b.db.Update(
+		func(tx *bbolt.Tx) error {
+			return tx.Bucket(bucketMeta).Delete(keyHTTPAuth)
+		},
+	)
 }
 
 func (b *Bolt) Close(ctx context.Context) error {
