@@ -1,9 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/public/brand/mark.svg">
-  <img src="docs/public/brand/mark-light.svg" alt="Portcullis" width="64">
-</picture>
-
-# Portcullis
+# <picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/brand/mark.svg"><img src="docs/public/brand/mark-light.svg" alt="" width="32" height="32" style="vertical-align: -0.15em; margin-right: 0.4em;"></picture> Portcullis
 ### The iron gate between your bot's business logic and the Discord gateway.
 
 Portcullis is a system that holds your bot's Discord gateway connections and republishes every event it receives onto 
