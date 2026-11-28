@@ -1,4 +1,4 @@
-name: Lint PR
+name: Valid PR
 
 on:
   pull_request:

@@ -1,7 +1,7 @@
 # Portcullis
 ### The iron gate between your bot's business logic and the Discord gateway.
 
-Portcullis is a proxy that holds your bot's Discord gateway connections and republishes every event it receives onto 
+Portcullis is a system that holds your bot's Discord gateway connections and republishes every event it receives onto 
 whatever bridge you configure.
 
 ## Why did I build it?
@@ -70,6 +70,9 @@ Some example uses:
   and potential chokepoints.
 - OpenCode was used for a refactor of a new JSONText implementation to clean up prototyping logic, simplify complex
   functions, break apart files, etc.
+
+The docs are almost entirely AI generated on Fumadocs. However, like with all things the content itself is reviewed for
+accuracy and everything is relevant to the project.
 
 ## License
 
