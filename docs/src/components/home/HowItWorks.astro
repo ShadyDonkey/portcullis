@@ -1,7 +1,128 @@
 ---
+import { I } from '@/components/icons';
+import Mark from '@/components/Mark.astro';
+import {
+  AnchorIcon,
+  ArrowsSplitIcon,
+  FunnelIcon,
+  LightningIcon,
+  PlugsConnectedIcon,
+  RobotIcon,
+  RowsIcon,
+  StackIcon,
+} from '@phosphor-icons/react/dist/ssr';
 
+const SHARDS = [0, 1, 2, 3];
+const BENEFITS = [
+  { icon: AnchorIcon, label: 'Connections stay put' },
+  { icon: ArrowsSplitIcon, label: 'Fan out' },
+  { icon: StackIcon, label: 'Add instances freely' },
+  { icon: RowsIcon, label: 'Isolated queues' },
+];
 ---
 
 <section class="how" data-how aria-labelledby="how-title">
-hello
+  <div class="mx-auto max-w-[1120px] px-7">
+    <h2 id="how-title" class="mb-3 max-w-[22ch] font-display text-[clamp(26px,3vw,34px)] font-bold leading-[1.05] tracking-[-0.03em] text-pc-heading [text-wrap:balance]">Deploys stop touching Discord.</h2>
+    <p class="mb-8 max-w-[34em] text-base text-fd-muted-foreground">A bot that holds its own Gateway connections reconnects every time it restarts. Portcullis holds them instead and hands each event to your bot over a bridge.</p>
+
+    <div class="how-toggle" role="group" aria-label="Who holds the Discord connections">
+      <button type="button" data-state-btn="bot" aria-pressed="true">Bot holds the connection</button>
+      <button type="button" data-state-btn="pc" aria-pressed="false">Portcullis holds the connection</button>
+    </div>
+
+    <div class="how-stage" data-stage data-state="bot" aria-hidden="true">
+      <div class="how-dg">
+        <div class="how-dg-head">
+          <I icon={LightningIcon} size={24} />
+          <div>
+            <div class="how-name">Discord Gateway</div>
+            <div class="how-sub">4 shards</div>
+          </div>
+        </div>
+      </div>
+
+      {SHARDS.map((n) => <i class="how-port" data-port={`p${n}`}></i>)}
+
+      <div class="how-proc" data-set="bot" data-proc="1">
+        <div class="how-box-head"><I icon={RobotIcon} size={16} /><span>Bot process 1</span></div>
+      </div>
+      <div class="how-proc" data-set="bot" data-proc="2">
+        <div class="how-box-head"><I icon={RobotIcon} size={16} /><span>Bot process 2</span></div>
+      </div>
+
+      <div class="how-panel" data-set="pc">
+        <div class="how-box-head">
+          <Mark idPrefix="hiw" size={20} />
+          <span>Portcullis</span>
+        </div>
+      </div>
+
+      <div class="how-stub" data-set="pc"></div>
+      <div class="how-filter" data-set="pc">
+        <I icon={FunnelIcon} size={14} />
+        <span>Filter</span>
+      </div>
+      <div class="how-trunk" data-set="pc"></div>
+      <div class="how-branch" data-set="pc" data-branch="jet"></div>
+      <div class="how-branch" data-set="pc" data-branch="hook"></div>
+
+      <div class="how-bridge" data-set="pc" data-bridge="jet">
+        <div class="how-box-head"><I icon={ArrowsSplitIcon} size={16} /><span>JetStream</span></div>
+        <div class="how-meter"><i class="how-fill"></i></div>
+      </div>
+      <div class="how-bridge" data-set="pc" data-bridge="hook">
+        <div class="how-box-head"><I icon={PlugsConnectedIcon} size={16} /><span>Webhook</span></div>
+        <div class="how-meter"><i class="how-fill"></i></div>
+      </div>
+
+      <div class="how-ostub" data-set="pc" data-ostub="jet"></div>
+      <div class="how-ostub" data-set="pc" data-ostub="hook"></div>
+      <div class="how-rail" data-set="pc"></div>
+      <div class="how-istub" data-set="pc" data-istub="1"></div>
+      <div class="how-istub" data-set="pc" data-istub="3"></div>
+      <div class="how-istub" data-set="pc" data-istub="2"></div>
+
+      {SHARDS.map((n) => <div class="how-wire" data-wire={`s${n}`}></div>)}
+      {SHARDS.map((n) => (
+        <div class="how-chip" data-chip={`s${n}`}>
+          <span>Shard {n}</span>
+        </div>
+      ))}
+
+      <div class="how-inst" data-set="pc" data-inst="1">
+        <I icon={RobotIcon} size={14} /><span>Bot instance</span>
+      </div>
+      <div class="how-inst" data-set="pc" data-inst="2">
+        <I icon={RobotIcon} size={14} /><span>Bot instance</span>
+      </div>
+      <div class="how-inst" data-set="pc" data-inst="3">
+        <I icon={RobotIcon} size={14} /><span>Bot instance</span>
+      </div>
+    </div>
+
+    <ul class="how-benefits">
+      {BENEFITS.map((b) => (
+        <li><I icon={b.icon} size={16} /><span>{b.label}</span></li>
+      ))}
+    </ul>
+
+    <p class="how-sr">Without Portcullis, each bot process holds its own gateway shards, so every deploy drops the connection and waits to identify again. With Portcullis, it holds all four shards, filters events once, and fans them out through bridges to any number of bot instances.</p>
+  </div>
 </section>
+
+<script>
+  const section = document.querySelector('[data-how]');
+  if (section) {
+    const stage = section.querySelector('[data-stage]');
+    const buttons = Array.from(section.querySelectorAll('[data-state-btn]'));
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        stage.dataset.state = button.dataset.stateBtn;
+        for (const other of buttons) {
+          other.setAttribute('aria-pressed', String(other === button));
+        }
+      });
+    }
+  }
+</script>
