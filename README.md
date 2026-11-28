@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/brand/mark.svg">
+  <img src="docs/public/brand/mark-light.svg" alt="Portcullis" width="64">
+</picture>
+
 # Portcullis
 ### The iron gate between your bot's business logic and the Discord gateway.
 

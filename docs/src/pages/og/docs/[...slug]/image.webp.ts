@@ -3,6 +3,7 @@ import { createElement, type ReactNode } from 'react';
 import { ImageResponse } from 'takumi-js/response';
 import { source } from '@/lib/source';
 import { appName } from '@/lib/shared';
+import { brandPaths, brandViewBox } from '@/lib/brand';
 
 export const prerender = true;
 
@@ -16,53 +17,23 @@ export const getStaticPaths = (() => {
 // Bricolage is requested by family name; takumi reads TTF/OTF only and the
 // installed Fontsource files are woff2, so its built-in face renders the text.
 function shield(): ReactNode {
-  const bar = (x: number, height: number) =>
-    createElement('path', {
-      d: `M${x} 12h3.4v${height}l-1.7 4-1.7-4z`,
-      fill: 'url(#og-g)',
-      key: `b${x}`,
-    });
-
   return createElement(
     'svg',
     {
       xmlns: 'http://www.w3.org/2000/svg',
       width: '68',
       height: '68',
-      viewBox: '0 0 64 64',
+      viewBox: brandViewBox,
       fill: 'none',
     },
-    createElement(
-      'defs',
-      null,
-      createElement(
-        'linearGradient',
-        { id: 'og-gd', x1: '0', y1: '0', x2: '0', y2: '1' },
-        createElement('stop', { offset: '0', stopColor: '#ffa63d' }),
-        createElement('stop', { offset: '1', stopColor: '#e2501a' }),
-      ),
-      createElement(
-        'linearGradient',
-        { id: 'og-g', x1: '0', y1: '0', x2: '0', y2: '1' },
-        createElement('stop', { offset: '0', stopColor: '#ffc766' }),
-        createElement('stop', { offset: '1', stopColor: '#ff6b2c' }),
-      ),
+    brandPaths.map((path) =>
+      createElement('path', {
+        d: path.d,
+        fillRule: path.fillRule,
+        fill: '#ffa726',
+        key: path.d,
+      }),
     ),
-    createElement('path', { d: 'M8 3h48l5 5v30L32 61 3 38V8z', fill: 'url(#og-gd)' }),
-    createElement('path', {
-      d: 'M8 3h48l5 5',
-      fill: 'none',
-      stroke: '#ffd9a0',
-      strokeOpacity: '.55',
-      strokeWidth: '1.2',
-    }),
-    createElement('path', { d: 'M12 12h40v24L32 52 12 36z', fill: '#0c0a09' }),
-    bar(17, 22),
-    bar(24, 26),
-    bar(30.3, 30),
-    bar(36.6, 26),
-    bar(43.6, 22),
-    createElement('rect', { x: '12', y: '20', width: '40', height: '3', fill: 'url(#og-g)' }),
   );
 }
 
