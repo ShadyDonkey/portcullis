@@ -1,71 +1,141 @@
 ---
-import { installCommand } from '@/lib/shared';
+import Button from '@/components/home/Button.astro';
+import { ArrowRight, BookOpen } from '@phosphor-icons/react/dist/ssr';
+
+const OPEN_X = 54;
+const OPEN_W = 292;
+const OPEN_CX = OPEN_X + OPEN_W / 2;
+const FLOOR_Y = 400;
+const SILL_H = 18;
+const PIER_W = 34;
+const COURSE_H = 26;
+const PIER_TOP = 190;
+
+const PIER_LEFT_X = OPEN_X - PIER_W;
+const PIER_RIGHT_X = OPEN_X + OPEN_W;
+const SILL_X = PIER_LEFT_X;
+const SILL_W = PIER_RIGHT_X + PIER_W - PIER_LEFT_X;
+const OPEN_BOTTOM = FLOOR_Y;
+const OPEN_PATH = `M ${OPEN_X} ${OPEN_BOTTOM} V 190 a 146 146 0 0 1 ${OPEN_W} 0 V ${OPEN_BOTTOM} Z`;
+
+const BARS_X = [80, 120, 160, 200, 240, 280, 320];
+const RIVET_ROWS = [113, 189, 265];
+const RIVETS = RIVET_ROWS.flatMap((y) => BARS_X.map((x) => ({ x, y })));
+
+const ARCH_CX = 200;
+const ARCH_CY = 190;
+const ARCH_R_OUT = 176;
+const ARCH_R_IN = 144;
+const VOUSSOIRS = 13;
+
+const archPt = (r: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return `${(ARCH_CX + r * Math.cos(a)).toFixed(1)} ${(ARCH_CY - r * Math.sin(a)).toFixed(1)}`;
+};
+
+const voussoirPath = (i: number) => {
+  const step = 180 / VOUSSOIRS;
+  const a0 = 180 - i * step;
+  const a1 = 180 - (i + 1) * step;
+  return `M ${archPt(ARCH_R_OUT, a0)} A ${ARCH_R_OUT} ${ARCH_R_OUT} 0 0 1 ${archPt(ARCH_R_OUT, a1)} L ${archPt(ARCH_R_IN, a1)} A ${ARCH_R_IN} ${ARCH_R_IN} 0 0 0 ${archPt(ARCH_R_IN, a0)} Z`;
+};
+
+const KEYSTONE = Math.floor(VOUSSOIRS / 2);
+
+const COURSE_COUNT = Math.ceil((FLOOR_Y - PIER_TOP) / COURSE_H);
+const COURSES = Array.from({ length: COURSE_COUNT }, (_, i) => PIER_TOP + i * COURSE_H);
+const pierJointX = (x: number, i: number) => (i % 2 === 0 ? x + PIER_W / 3 : x + (2 * PIER_W) / 3);
 ---
 
 <section class="hero">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="gridline" aria-hidden="true"></div>
-  <div class="wrap">
-    <div>
-      <h1>Hold the <em>gate.</em></h1>
-      <p class="lede">
-        Portcullis keeps your bot's Discord connection alive and hands every event to <b>NATS</b>, a <b>webhook</b>,
-        or both. Restart your bot all day. The connection stays up.
+  <div class="masonry" aria-hidden="true"></div>
+  <div class="glow-l" aria-hidden="true"></div>
+  <div class="glow-r" aria-hidden="true"></div>
+  <div class="relative z-[1] mx-auto grid max-w-[1120px] grid-cols-[1.05fr_0.95fr] items-center gap-8 px-7 py-[88px] max-md:grid-cols-1 max-md:py-16">
+    <div class="hero-copy">
+      <h1 class="mb-5 max-w-[12ch] font-display text-[clamp(40px,5vw,60px)] font-extrabold leading-[0.98] tracking-[-0.045em] text-fd-primary">Hold the <em class="not-italic supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent supports-[background-clip:text]:[background-image:linear-gradient(180deg,var(--pc-accent-strong),var(--pc-ember))]">gate.</em></h1>
+      <p class="hero-lede mb-6 text-base leading-[1.6] text-fd-muted-foreground">
+        The iron gate between your bot's business logic and the Discord gateway. Portcullis holds the connection and
+        hands each event to the bridges you enable.
       </p>
-      <div class="install">
-        <span class="pr">$</span>
-        <pre>{installCommand}</pre>
-        <button class="pc-copy" data-copy>Copy</button>
-      </div>
-      <div class="btns">
-        <a class="btn p" href="/docs/getting-started">Get started</a>
-        <a class="btn s" href="/docs">Read the docs</a>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href="/docs/getting-started" variant="primary" icon={ArrowRight} iconAfter={true}>Get started</Button>
+        <Button href="/docs" variant="secondary" icon={BookOpen}>Read the docs</Button>
       </div>
     </div>
     <div class="art">
-      <svg viewBox="0 0 400 450" role="img" aria-label="A portcullis gate under a stone arch, lit by firelight">
+      <svg class="mx-auto block h-auto w-full max-w-[400px] max-md:max-w-[300px]" viewBox="0 0 400 450" role="img" aria-label="A portcullis gate under a stone arch, lit by firelight">
         <defs>
-          <clipPath id="open"><path d="M54 430V190a146 146 0 0 1 292 0v240z"></path></clipPath>
-          <radialGradient id="fire" cx="50%" cy="86%" r="62%">
-            <stop offset="0" stop-color="#ffb347" stop-opacity=".95"></stop>
-            <stop offset=".35" stop-color="#ff7a24" stop-opacity=".55"></stop>
-            <stop offset="1" stop-color="#ff5a14" stop-opacity="0"></stop>
+          <clipPath id="hero-open"><path d={OPEN_PATH}></path></clipPath>
+          <radialGradient id="hero-fire" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffc766" stop-opacity=".5"></stop>
+            <stop offset=".55" stop-color="#ff8a4c" stop-opacity=".22"></stop>
+            <stop offset="1" stop-color="#ff6b2c" stop-opacity="0"></stop>
           </radialGradient>
-          <linearGradient id="ironv" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#a8642c"></stop>
-            <stop offset=".28" stop-color="#3b2a1e"></stop>
-            <stop offset="1" stop-color="#150f0b"></stop>
+          <linearGradient id="hero-ironv" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#101010"></stop>
+            <stop offset=".3" stop-color="#4a4a4a"></stop>
+            <stop offset=".5" stop-color="#707070"></stop>
+            <stop offset=".7" stop-color="#333333"></stop>
+            <stop offset="1" stop-color="#141414"></stop>
           </linearGradient>
-          <linearGradient id="ironh" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#a8642c"></stop>
-            <stop offset=".35" stop-color="#3b2a1e"></stop>
-            <stop offset="1" stop-color="#150f0b"></stop>
-          </linearGradient>
-          <filter id="soft"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>
         </defs>
-        <g clip-path="url(#open)">
-          <rect width="400" height="450" fill="#100b08"></rect>
-          <rect width="400" height="450" fill="url(#fire)"></rect>
-          <ellipse cx="200" cy="420" rx="150" ry="26" fill="#ffb347" opacity=".55" filter="url(#soft)"></ellipse>
-          <g>
-            <g id="bar"><path d="M-5 0h10v330l-5 40-5-40z" fill="url(#ironv)"></path></g>
-            <use href="#bar" x="80"></use><use href="#bar" x="120"></use><use href="#bar" x="160"></use><use href="#bar" x="200"></use><use href="#bar" x="240"></use><use href="#bar" x="280"></use><use href="#bar" x="320"></use>
-            <rect x="40" y="108" width="320" height="10" fill="url(#ironh)"></rect>
-            <rect x="40" y="184" width="320" height="10" fill="url(#ironh)"></rect>
-            <rect x="40" y="260" width="320" height="10" fill="url(#ironh)"></rect>
-            <g fill="#7a4a24" stroke="#1a110b" stroke-width="1">
-              <circle cx="80" cy="113" r="4.5"></circle><circle cx="120" cy="113" r="4.5"></circle><circle cx="160" cy="113" r="4.5"></circle><circle cx="200" cy="113" r="4.5"></circle><circle cx="240" cy="113" r="4.5"></circle><circle cx="280" cy="113" r="4.5"></circle><circle cx="320" cy="113" r="4.5"></circle>
-              <circle cx="80" cy="189" r="4.5"></circle><circle cx="120" cy="189" r="4.5"></circle><circle cx="160" cy="189" r="4.5"></circle><circle cx="200" cy="189" r="4.5"></circle><circle cx="240" cy="189" r="4.5"></circle><circle cx="280" cy="189" r="4.5"></circle><circle cx="320" cy="189" r="4.5"></circle>
-              <circle cx="80" cy="265" r="4.5"></circle><circle cx="120" cy="265" r="4.5"></circle><circle cx="160" cy="265" r="4.5"></circle><circle cx="200" cy="265" r="4.5"></circle><circle cx="240" cy="265" r="4.5"></circle><circle cx="280" cy="265" r="4.5"></circle><circle cx="320" cy="265" r="4.5"></circle>
-            </g>
+        <g clip-path="url(#hero-open)">
+          <rect x={OPEN_X} y="44" width={OPEN_W} height={OPEN_BOTTOM - 44} fill="#141414"></rect>
+          <ellipse class="torch" cx={OPEN_CX} cy="330" rx="150" ry="110" fill="url(#hero-fire)"></ellipse>
+          <g class="gate">
+            {BARS_X.map((x) => (
+              <g>
+                <path d={`M ${x - 5} 0 H ${x + 5} V 325 L ${x} 368 Z`} fill="url(#hero-ironv)"></path>
+                <path d={`M ${x - 2.5} 8 V 320`} fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"></path>
+              </g>
+            ))}
+            <rect x="40" y="108" width="320" height="10" fill="#232323"></rect>
+            <rect x="40" y="184" width="320" height="10" fill="#232323"></rect>
+            <rect x="40" y="260" width="320" height="10" fill="#232323"></rect>
+            {RIVETS.map(({ x, y }) => (
+              <g>
+                <rect x={x - 8} y={y - 5.5} width="16" height="16" rx="2" fill="#262626" stroke="#141414" stroke-width="1"></rect>
+                <circle cx={x} cy={y + 2.5} r="4.5" fill="#3a3a3a" stroke="#141414" stroke-width="1"></circle>
+              </g>
+            ))}
           </g>
+          <path d="M44 70 C 30 50 20 30 12 8" fill="none" stroke="#2e2e2e" stroke-width="7" stroke-dasharray="3 5" stroke-linecap="round"></path>
+          <path d="M356 70 C 370 50 380 30 388 8" fill="none" stroke="#2e2e2e" stroke-width="7" stroke-dasharray="3 5" stroke-linecap="round"></path>
         </g>
-        <path d="M40 440V190a160 160 0 0 1 320 0v250" fill="none" stroke="#1a1410" stroke-width="32"></path>
-        <path d="M40 440V190a160 160 0 0 1 320 0v250" fill="none" stroke="#3a2c21" stroke-width="30" stroke-dasharray="46 4"></path>
-        <path d="M54 430V190a146 146 0 0 1 292 0v240" fill="none" stroke="#ff9a3d" stroke-opacity=".55" stroke-width="1.5"></path>
-        <path d="M26 440V190a174 174 0 0 1 348 0v250" fill="none" stroke="#5a4535" stroke-opacity=".6" stroke-width="1"></path>
-        <g fill="#ffb347" filter="url(#soft)"><circle cx="60" cy="90" r="2.2"></circle><circle cx="332" cy="60" r="1.8"></circle><circle cx="372" cy="150" r="2.4"></circle><circle cx="24" cy="210" r="1.6"></circle><circle cx="300" cy="22" r="1.4"></circle><circle cx="110" cy="34" r="1.5"></circle></g>
+        {COURSES.map((y, i) => (
+          <g>
+            <rect x={PIER_LEFT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={i % 2 === 0 ? '#242424' : '#1c1c1c'} stroke="#141414" stroke-width="1"></rect>
+            <line x1={pierJointX(PIER_LEFT_X, i)} y1={y + 3} x2={pierJointX(PIER_LEFT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
+            <rect x={PIER_RIGHT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={i % 2 === 0 ? '#242424' : '#1c1c1c'} stroke="#141414" stroke-width="1"></rect>
+            <line x1={pierJointX(PIER_RIGHT_X, i)} y1={y + 3} x2={pierJointX(PIER_RIGHT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
+          </g>
+        ))}
+        <rect x={SILL_X} y={FLOOR_Y} width={SILL_W} height={SILL_H} fill="#262626" stroke="#141414" stroke-width="1"></rect>
+        <rect x={SILL_X} y={FLOOR_Y} width={SILL_W} height="2" fill="#3a3a3a"></rect>
+        {Array.from({ length: VOUSSOIRS }, (_, i) => (
+          <path
+            d={voussoirPath(i)}
+            fill={i === KEYSTONE ? '#333333' : i % 2 === 0 ? '#242424' : '#1c1c1c'}
+            stroke="#141414"
+            stroke-width="2"
+          />
+        ))}
+        <path d={`M ${archPt(ARCH_R_OUT + 5, 180)} A ${ARCH_R_OUT + 5} ${ARCH_R_OUT + 5} 0 0 1 ${archPt(ARCH_R_OUT + 5, 0)}`} fill="none" stroke="#2a2a2a" stroke-width="1.5"></path>
+        <path d={`M ${archPt(ARCH_R_IN - 3, 176)} A ${ARCH_R_IN - 3} ${ARCH_R_IN - 3} 0 0 1 ${archPt(ARCH_R_IN - 3, 4)}`} fill="none" stroke="#ff9a3d" stroke-opacity=".45" stroke-width="1.5"></path>
       </svg>
+      <span class="ember-dot" style="--ex: 16%; --ed: 0s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 28%; --ed: 1.4s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 40%; --ed: 2.8s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 52%; --ed: 0.7s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 63%; --ed: 2.1s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 73%; --ed: 4.2s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 82%; --ed: 3.5s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 34%; --ed: 5s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 8%; --ed: 4.6s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 45%; --ed: 1.1s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 62%; --ed: 2.4s;" aria-hidden="true"></span>
+      <span class="ember-dot" style="--ex: 90%; --ed: 3.3s;" aria-hidden="true"></span>
     </div>
   </div>
 </section>

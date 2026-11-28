@@ -1,5 +1,3 @@
 {
-  "title": "Production",
-  "defaultOpen": false,
-  "pages": ["deploying", "health-checks", "monitoring", "upgrading"]
+  "title": "Production"
 }

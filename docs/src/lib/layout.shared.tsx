@@ -1,13 +1,29 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { GithubLogo } from '@phosphor-icons/react/dist/ssr';
+import { Wordmark } from '@/components/wordmark';
 
-// The mockup's nav is rendered by SiteNav.astro for every page, so both
-// Fumadocs layout headers are disabled here.
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      enabled: false,
+      title: <Wordmark />,
+      url: '/',
     },
+    links: [
+      {
+        text: 'Docs',
+        url: '/docs',
+        active: 'none',
+      },
+      {
+        type: 'icon',
+        url: 'https://github.com/ShadyDonkey/portcullis',
+        icon: <GithubLogo size={16} aria-hidden="true" />,
+        label: 'GitHub',
+        text: 'GitHub',
+        external: true,
+        on: 'nav',
+      },
+    ],
     themeSwitch: { enabled: false },
-    searchToggle: { enabled: false },
   };
 }

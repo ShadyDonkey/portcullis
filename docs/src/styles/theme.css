@@ -1,0 +1,137 @@
+@theme {
+  --font-sans: var(--pc-body);
+  --font-mono: var(--pc-mono);
+  --font-display: var(--pc-display);
+
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --radius-4xl: 2px;
+
+  --color-fd-background: var(--pc-bg);
+  --color-fd-foreground: var(--pc-text);
+  --color-fd-card: var(--pc-surface);
+  --color-fd-card-foreground: var(--pc-text);
+  --color-fd-popover: var(--pc-overlay);
+  --color-fd-popover-foreground: var(--pc-text);
+  --color-fd-muted: var(--pc-bg-raised);
+  --color-fd-muted-foreground: var(--pc-text-muted);
+  --color-fd-primary: var(--pc-accent);
+  --color-fd-primary-foreground: #1a0f06;
+  --color-fd-secondary: var(--pc-overlay);
+  --color-fd-secondary-foreground: var(--pc-text);
+  --color-fd-accent: var(--pc-overlay);
+  --color-fd-accent-foreground: var(--pc-text);
+  --color-fd-border: var(--pc-border);
+  --color-fd-ring: var(--pc-accent);
+  --color-ring: var(--pc-accent);
+
+  --color-pc-bg: #141414;
+  --color-pc-raised: #1b1b1b;
+  --color-pc-surface: #1e1e1e;
+  --color-pc-overlay: #222222;
+  --color-pc-border: #2a2a2a;
+  --color-pc-strong: #3a3a3a;
+  --color-pc-accent: #ffa726;
+  --color-pc-ember: #ff6b2c;
+  --color-pc-heading: #efefef;
+}
+
+:root {
+  --pc-bg: #141414;
+  --pc-bg-raised: #1b1b1b;
+  --pc-surface: #1e1e1e;
+  --pc-overlay: #222222;
+  --pc-border: #2a2a2a;
+  --pc-border-strong: #3a3a3a;
+  --pc-text: #e4e4e4;
+  --pc-heading: #efefef;
+  --pc-text-secondary: #a8a8a8;
+  --pc-text-muted: #8f8f8f;
+  --pc-accent: #ffa726;
+  --pc-accent-strong: #ffc766;
+  --pc-ember: #ff6b2c;
+  --pc-syntax-plain: #e8e8e8;
+  --pc-syntax-string: #9adcc8;
+  --pc-syntax-tag: #ff8a4c;
+  --pc-syntax-number: #ffb84d;
+  --pc-syntax-punct: #858585;
+  --pc-syntax-heading: #f2ede4;
+  --pc-radius: 2px;
+  --pc-space-1: 4px;
+  --pc-space-2: 8px;
+  --pc-space-3: 12px;
+  --pc-space-4: 16px;
+  --pc-space-5: 20px;
+  --pc-space-6: 24px;
+  --pc-space-7: 28px;
+  --pc-space-8: 32px;
+  --pc-space-11: 44px;
+  --pc-space-12: 48px;
+  --pc-space-16: 64px;
+  --pc-measure: 72ch;
+  --pc-text-xs: 12px;
+  --pc-text-sm: 13.5px;
+  --pc-text-base: 15.5px;
+  --pc-text-lg: 17px;
+  --pc-text-xl: 18px;
+  --pc-text-2xl: 24px;
+  --pc-text-3xl: 40px;
+  --pc-duration-fast: 120ms;
+  --pc-duration-base: 180ms;
+  --pc-ease: cubic-bezier(0.2, 0, 0, 1);
+  --pc-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --pc-body: 'Inter Variable', system-ui, sans-serif;
+  --pc-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --pc-hero-wash: rgb(255 150 60 / 0.06);
+  --pc-motion-slow: 14s;
+  --pc-motion-lift: 700ms;
+  --pc-bento-gap: var(--pc-space-4);
+
+  --fd-layout-width: 90rem;
+  --fd-sidebar-width: 272px;
+  --fd-toc-width: 220px;
+
+  /* Legacy aliases used by homepage rules. */
+  --bg: var(--pc-bg);
+  --bg2: var(--pc-bg-raised);
+  --surface: var(--pc-surface);
+  --surface2: var(--pc-overlay);
+  --line: var(--pc-border);
+  --line2: var(--pc-border-strong);
+  --text: var(--pc-text);
+  --muted: var(--pc-text-muted);
+  --dim: var(--pc-text-muted);
+  --amber: var(--pc-accent);
+  --amber2: var(--pc-accent-strong);
+  --ember: var(--pc-ember);
+  --r: var(--pc-radius);
+  --display: var(--pc-display);
+  --body: var(--pc-body);
+  --mono: var(--pc-mono);
+}
+
+/* Muted #8f8f8f on #141414 has luminance near 0.27 against 0.007, ratio near 5.6 to 1, so it passes 4.5 to 1. */
+
+.dark {
+  --color-fd-background: var(--pc-bg);
+  --color-fd-foreground: var(--pc-text);
+  --color-fd-card: var(--pc-surface);
+  --color-fd-card-foreground: var(--pc-text);
+  --color-fd-popover: var(--pc-overlay);
+  --color-fd-popover-foreground: var(--pc-text);
+  --color-fd-muted: var(--pc-bg-raised);
+  --color-fd-muted-foreground: var(--pc-text-muted);
+  --color-fd-primary: var(--pc-accent);
+  --color-fd-primary-foreground: #1a0f06;
+  --color-fd-secondary: var(--pc-overlay);
+  --color-fd-secondary-foreground: var(--pc-text);
+  --color-fd-accent: var(--pc-overlay);
+  --color-fd-accent-foreground: var(--pc-text);
+  --color-fd-border: var(--pc-border);
+  --color-fd-ring: var(--pc-accent);
+}

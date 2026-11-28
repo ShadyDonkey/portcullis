@@ -1,19 +1,15 @@
 ---
-import { installCommand } from '@/lib/shared';
+import Button from '@/components/home/Button.astro';
+import { ArrowRight, BookOpen } from '@phosphor-icons/react/dist/ssr';
 ---
 
-<section class="cta">
-  <div class="wrap">
-    <div><h2>Put a gate in front of your bot.</h2></div>
+<section class="border-b border-fd-border">
+  <div class="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-12 px-7 py-[88px] max-md:py-16 md:grid-cols-2">
+    <div><h2 class="m-0 max-w-[14ch] font-display text-[clamp(32px,4vw,48px)] font-bold leading-[1] tracking-[-0.03em] text-pc-heading [text-wrap:balance]">Put a gate in front of your bot.</h2></div>
     <div>
-      <div class="install">
-        <span class="pr">$</span>
-        <pre>{installCommand}</pre>
-        <button class="pc-copy" data-copy>Copy</button>
-      </div>
-      <div class="btns">
-        <a class="btn p" href="/docs/getting-started">Get started</a>
-        <a class="btn s" href="/docs">Read the docs</a>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href="/docs/getting-started" variant="primary" icon={ArrowRight} iconAfter={true}>Get started</Button>
+        <Button href="/docs" variant="secondary" icon={BookOpen}>Read the docs</Button>
       </div>
     </div>
   </div>

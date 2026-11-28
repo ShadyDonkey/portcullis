@@ -1,0 +1,368 @@
+/* Small overrides for what Fumadocs variables and layout props cannot do. */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--pc-bg);
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--pc-bg);
+  color: var(--pc-text);
+  font: 16px/1.6 var(--pc-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+::selection {
+  background: rgb(255 167 38 / 0.4);
+}
+
+.fd-docs-container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+#nd-sidebar {
+  background: var(--pc-bg);
+  border-right: 1px solid var(--pc-border);
+}
+
+/* Fumadocs renders a workspace switcher first in the sidebar. This site has
+   one static sidebar, so hide it. No prop covers this. */
+[data-sidebar-placeholder] > div:first-child:has(button:has(svg.lucide-chevrons-up-down)) {
+  display: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Fallback when the icon set changes. */
+[data-sidebar-placeholder] > div:first-child > button:first-child {
+  display: none;
+}
+
+/* No TOC entries on the page: center the article in the remaining space.
+   :has is the only CSS way to detect the missing aside. */
+.fd-docs-container main:not(:has(aside)) article#nd-page,
+.fd-docs-container [grid-area="main"]:not(:has(aside)) article#nd-page {
+  margin-inline: auto;
+}
+
+article#nd-page {
+  width: 100%;
+  max-width: 1024px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(24px, 4vw, 44px) clamp(20px, 5vw, 64px) 88px;
+}
+
+article#nd-page .prose {
+  max-width: none;
+}
+
+/* Sidebar group labels: sentence case, quiet. Folders render as a <button>,
+   except the one folder with an index page, which renders as a link whose
+   chevron toggles the group. Both carry a chevron with data-icon, so that
+   is the hook that styles them identically. */
+.sidebar-shell :is(button, a):has(svg[data-icon]),
+[data-sidebar-placeholder] :is(button, a):has(svg[data-icon]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--pc-space-2);
+  font: 600 13.5px var(--pc-body);
+  color: var(--pc-text-muted);
+  margin: var(--pc-space-4) 0 var(--pc-space-1);
+  padding: var(--pc-space-1) var(--pc-space-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pc-radius);
+}
+
+.sidebar-shell :is(button, a):has(svg[data-icon]):hover,
+[data-sidebar-placeholder] :is(button, a):has(svg[data-icon]):hover {
+  color: var(--pc-text);
+  background: transparent;
+}
+
+.sidebar-shell [data-icon],
+[data-sidebar-placeholder] [data-icon] {
+  width: 14px;
+  height: 14px;
+  color: var(--pc-text-muted);
+  flex-shrink: 0;
+}
+
+/* Sidebar links: high contrast, amber active on a raised surface. */
+[data-sidebar-placeholder] a,
+.sidebar-shell a {
+  border-radius: var(--pc-radius);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--pc-text-secondary);
+  padding: var(--pc-space-1) var(--pc-space-2);
+}
+
+[data-sidebar-placeholder] a:hover,
+.sidebar-shell a:hover {
+  color: var(--pc-text);
+  background: var(--pc-bg-raised);
+}
+
+[data-sidebar-placeholder] a[data-active='true'],
+.sidebar-shell a[data-active='true'] {
+  color: var(--pc-accent-strong);
+  background: var(--pc-bg-raised);
+}
+
+/* Kill Fumadocs' active tick on any sidebar element carrying data-active,
+   and the nested-group guide line. The tick lives on whichever element the
+   layout marks active, so this is scoped by attribute, not tag. Unlayered
+   author CSS beats layered utilities, so no !important is needed. */
+[data-sidebar-placeholder] [data-active='true']::before,
+[data-sidebar-placeholder] [data-active='true']::after,
+.sidebar-shell [data-active='true']::before,
+.sidebar-shell [data-active='true']::after {
+  display: none;
+}
+
+[data-sidebar-placeholder] ul ul,
+.sidebar-shell ul ul {
+  border: 0;
+}
+
+/* Keyboard focus is always amber, never the browser default blue. Plain
+   sidebar links carry no Fumadocs ring classes, so they need an explicit
+   outline; buttonVariants already handles its own elements. */
+[data-sidebar-placeholder] a:focus-visible,
+.sidebar-shell a:focus-visible,
+.site-nav a:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 2px;
+}
+
+/* Article type scale. */
+article#nd-page h1 {
+  font: 800 clamp(34px, 4vw, 40px)/1.05 var(--pc-display);
+  letter-spacing: -0.03em;
+  color: var(--pc-heading);
+  margin: 0 0 var(--pc-space-3);
+}
+
+article#nd-page h1 + p {
+  font-size: var(--pc-text-lg);
+  line-height: 1.6;
+  color: var(--pc-text-muted);
+  max-width: var(--pc-measure);
+  margin: 0 0 var(--pc-space-6);
+}
+
+article#nd-page h2 {
+  font: 700 var(--pc-text-2xl)/1.2 var(--pc-display);
+  letter-spacing: -0.02em;
+  color: var(--pc-heading);
+  margin: var(--pc-space-11) 0 var(--pc-space-2);
+}
+
+article#nd-page h3 {
+  font: 600 var(--pc-text-xl)/1.3 var(--pc-display);
+  letter-spacing: -0.01em;
+  color: var(--pc-heading);
+  margin: var(--pc-space-6) 0 var(--pc-space-2);
+}
+
+article#nd-page p,
+article#nd-page li {
+  margin: 0 0 var(--pc-space-3);
+  color: var(--pc-text-secondary);
+  max-width: var(--pc-measure);
+  line-height: 1.7;
+  font-size: 15.5px;
+}
+
+article#nd-page ul,
+article#nd-page ol {
+  padding-left: var(--pc-space-5);
+  margin: 0 0 var(--pc-space-3);
+}
+
+article#nd-page li::marker {
+  color: var(--pc-text-muted);
+}
+
+article#nd-page p a,
+article#nd-page li a {
+  color: var(--pc-accent-strong);
+  text-decoration: none;
+}
+
+article#nd-page p a:hover,
+article#nd-page li a:hover {
+  color: var(--pc-accent);
+}
+
+article#nd-page blockquote {
+  margin: var(--pc-space-5) 0;
+  padding: var(--pc-space-2) 0 var(--pc-space-2) var(--pc-space-4);
+  border-left: 2px solid var(--pc-border-strong);
+  color: var(--pc-text-secondary);
+  max-width: var(--pc-measure);
+}
+
+article#nd-page blockquote p {
+  margin: 0;
+}
+
+/* Tables: horizontal rules only, roomy cells, body font throughout. */
+article#nd-page table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: none;
+  margin: var(--pc-space-5) 0;
+  font-size: 14px;
+  border: 0;
+}
+
+article#nd-page th {
+  font: 600 12.5px var(--pc-body);
+  color: var(--pc-text-muted);
+  text-align: left;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--pc-border-strong);
+}
+
+article#nd-page td {
+  font-family: var(--pc-body);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--pc-border);
+  color: var(--pc-text-secondary);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+article#nd-page tr:last-child td {
+  border-bottom: 0;
+}
+
+article#nd-page td:first-child {
+  font: 500 13px var(--pc-mono);
+  color: var(--pc-accent-strong);
+  white-space: nowrap;
+}
+
+article#nd-page td code {
+  font-size: 12.5px;
+}
+
+article#nd-page :not(pre) > code {
+  font: 13px var(--pc-mono);
+  color: var(--pc-accent-strong);
+  background: var(--pc-bg-raised);
+  padding: 1px 6px;
+  border-radius: var(--pc-radius);
+}
+
+/* Title area: hairline under the lede plus a faint masonry wash that fades
+   out within the top 160px of the article. */
+article#nd-page {
+  position: relative;
+}
+
+article#nd-page::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 160px;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(color-mix(in srgb, var(--pc-text-muted) 3%, transparent) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--pc-text-muted) 3%, transparent) 0 1px, transparent 1px 64px);
+  background-size: 128px 32px;
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+}
+
+article#nd-page h1 + p {
+  border-bottom: 1px solid var(--pc-border);
+  padding-bottom: var(--pc-space-6);
+}
+
+/* Callout: warm tint, amber icon, no side bar. The bar is Fumadocs'
+   role="none" div; hiding it by role keeps this independent of its classes. */
+.pc-callout {
+  background: color-mix(in srgb, var(--pc-accent) 7%, transparent);
+  border-color: color-mix(in srgb, var(--pc-accent) 18%, transparent);
+}
+
+.pc-callout > div[role='none'] {
+  display: none;
+}
+
+.pc-callout svg {
+  color: var(--pc-accent);
+}
+
+/* Code blocks: sharp corners, quiet tonal title bar, amber copy hover. */
+figure.shiki {
+  border-radius: var(--pc-radius);
+}
+
+figure.shiki > div:first-child {
+  background: var(--pc-bg-raised);
+}
+
+figure.shiki > div:first-child button:hover {
+  color: var(--pc-accent-strong);
+}
+
+/* Build-time year is set as --pc-year on the layout container. */
+article#nd-page > div[class*='grid-cols-2']::after,
+article#nd-page > div[class*='grid-cols-1']::after {
+  content: '© ' var(--pc-year) ' Shady Donkey. AGPL-3.0.';
+  grid-column: 1 / -1;
+  margin-top: var(--pc-space-6);
+  font-size: 13px;
+  color: var(--pc-text-muted);
+}
+
+/* Motion is subtle only: quick hover and focus fades, nothing looping. */
+
+html > body[data-scroll-locked] {
+  margin-right: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  article#nd-page h1 {
+    font-size: 34px;
+  }
+}

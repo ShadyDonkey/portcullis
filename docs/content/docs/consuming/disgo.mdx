@@ -48,8 +48,8 @@ cc, err := consumer.Consume(
 )
 ```
 
-Unparseable or non-dispatch payloads get terminated. NATS will not redeliver them. Parsed events go to your
-listeners and get acknowledged, which removes them from the stream. Panics and dead workers before the ack mean
+Unparseable or non-dispatch payloads get terminated. JetStream will not redeliver them. Parsed events go to your
+listeners and get acknowledged, which removes them from the stream. Panics and crashes before the ack mean
 redelivery after the ack wait. The `shim` reports shard `0`.
 
 ```bash title="shell"

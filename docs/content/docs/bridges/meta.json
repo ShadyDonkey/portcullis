@@ -1,5 +1,3 @@
 {
-  "title": "Bridges",
-  "defaultOpen": false,
-  "pages": ["jetstream", "webhook"]
+  "title": "Bridges"
 }

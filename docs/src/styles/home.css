@@ -1,0 +1,522 @@
+/* Homepage only. Layout and type live in the components as utilities; this
+   file keeps the hero backdrop, animation keyframes, bridges cards, the
+   comparison diagram, reduced motion, and a few responsive rules. */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--pc-border);
+  background: var(--pc-bg);
+}
+
+.hero .masonry {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64'%3E%3Cg stroke='rgba(255,255,255,0.045)' stroke-width='1'%3E%3Cline x1='0' y1='0.5' x2='128' y2='0.5'/%3E%3Cline x1='0.5' y1='0' x2='0.5' y2='32'/%3E%3Cline x1='64.5' y1='32' x2='64.5' y2='64'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  background-size: 128px 64px, 160px 160px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 72% at 50% 42%, #000 30%, transparent 78%), linear-gradient(#000 70%, transparent);
+  mask-image: radial-gradient(ellipse 62% 72% at 50% 42%, #000 30%, transparent 78%), linear-gradient(#000 70%, transparent);
+}
+
+.hero .glow-l,
+.hero .glow-r {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero .glow-l {
+  background: radial-gradient(420px 380px at 30% 72%, rgb(255 150 60 / 0.12), transparent 70%);
+  animation: glow-flicker-a 5s ease-in-out infinite;
+}
+
+.hero .glow-r {
+  background: radial-gradient(420px 380px at 70% 76%, rgb(255 140 50 / 0.1), transparent 70%);
+  animation: glow-flicker-b 7s ease-in-out infinite;
+}
+
+@keyframes glow-flicker-a {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes glow-flicker-b {
+  0%, 100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hero-copy {
+  align-self: center;
+}
+
+.hero-lede {
+  max-width: 46ch;
+}
+
+.art {
+  position: relative;
+  display: block;
+}
+
+.art .gate {
+  animation: gate-settle var(--pc-motion-lift) var(--pc-ease) 1;
+  transition: transform 300ms var(--pc-ease);
+}
+
+.art:hover .gate,
+.art:focus-within .gate {
+  transform: translateY(-4px);
+}
+
+@keyframes gate-settle {
+  from {
+    transform: translateY(16px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.art .torch {
+  animation: torch-flicker 6s ease-in-out infinite;
+}
+
+@keyframes torch-flicker {
+  0%, 100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.94;
+  }
+  55% {
+    opacity: 0.97;
+  }
+  75% {
+    opacity: 0.92;
+  }
+}
+
+.ember-dot {
+  position: absolute;
+  bottom: 22%;
+  left: var(--ex);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pc-ember);
+  opacity: 0;
+  pointer-events: none;
+  animation: ember-rise 6s linear infinite;
+  animation-delay: var(--ed);
+}
+
+.ember-dot:nth-child(even) {
+  background: var(--pc-accent);
+  width: 4px;
+  height: 4px;
+}
+
+@keyframes ember-rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(12px, -140px);
+    opacity: 0;
+  }
+}
+
+/* Bridges section: two calm tonal cards. */
+
+.bridges-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pc-bento-gap);
+}
+
+.bridge-card {
+  background: var(--pc-surface);
+  border-radius: var(--pc-radius);
+  padding: 24px;
+  transition: background-color var(--pc-duration-base) var(--pc-ease);
+}
+
+.bridge-card:hover {
+  background: var(--pc-overlay);
+}
+
+.bridge-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--pc-radius);
+  background: var(--pc-bg-raised);
+  color: var(--pc-accent);
+  margin-bottom: 16px;
+}
+
+.bridge-name {
+  margin: 0 0 8px;
+  font-family: var(--pc-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--pc-heading);
+}
+
+.bridge-text {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--pc-text-secondary);
+}
+
+.bridge-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--pc-accent-strong);
+  text-decoration: none;
+}
+
+.bridge-link:hover {
+  color: var(--pc-accent);
+}
+
+.bridge-link:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .bridges-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* How it works: without versus with comparison. */
+
+.how {
+  border-bottom: 1px solid var(--pc-border);
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+@media (max-width: 900px) {
+  .how {
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+}
+
+.how-toggle {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-radius);
+  background: var(--pc-bg-raised);
+}
+
+.how-toggle button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: var(--pc-radius);
+  background: transparent;
+  color: var(--pc-text-muted);
+  font: 600 14px var(--pc-body);
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background-color var(--pc-duration-base) var(--pc-ease), color var(--pc-duration-base) var(--pc-ease);
+}
+
+.how-toggle button:hover {
+  color: var(--pc-text);
+}
+
+.how-toggle button[aria-pressed="true"] {
+  background: var(--pc-accent);
+  color: var(--pc-bg);
+}
+
+.how-toggle button:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 2px;
+}
+
+.how-stage {
+  max-width: 1120px;
+}
+
+.how-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin-inline: auto;
+}
+
+.how-svg.m {
+  display: none;
+}
+
+.how-svg [data-state-group] {
+  transition: opacity 300ms var(--pc-ease);
+}
+
+.how-svg .how-link {
+  fill: none;
+  stroke: var(--pc-border-strong);
+  stroke-width: 1;
+}
+
+.how-svg .how-link.is-live {
+  stroke: var(--pc-accent);
+}
+
+.how-svg .how-bus {
+  fill: none;
+  stroke: var(--pc-strong);
+  stroke-width: 1.5;
+}
+
+.how-svg .how-port {
+  fill: var(--pc-accent);
+}
+
+.how-svg .how-spine {
+  fill: none;
+  stroke: var(--pc-border-strong);
+  stroke-width: 1;
+}
+
+.how-svg .how-break {
+  fill: none;
+  stroke: var(--pc-ember);
+  stroke-width: 1;
+  opacity: 0;
+}
+
+.how-svg .how-chip {
+  fill: var(--pc-surface);
+}
+
+.how-svg .how-pc-chip {
+  fill: var(--pc-bg-raised);
+}
+
+.how-svg .how-pc-ring {
+  fill: none;
+  stroke: var(--pc-accent);
+  stroke-width: 1.5;
+}
+
+.how-svg .how-t {
+  font: 600 14px var(--pc-body);
+  fill: var(--pc-heading);
+  letter-spacing: -0.01em;
+}
+
+.how-svg .how-t3 {
+  font: 500 13px var(--pc-body);
+  fill: var(--pc-text-secondary);
+}
+
+.how-svg .how-lbl {
+  font: 500 12.5px var(--pc-body);
+  fill: var(--pc-text-muted);
+}
+
+.how-svg .how-proc {
+  fill: var(--pc-surface);
+}
+
+.how-svg .how-shard {
+  fill: var(--pc-overlay);
+}
+
+.how-svg .how-sh {
+  font: 500 12px var(--pc-body);
+  fill: var(--pc-text-secondary);
+}
+
+.how-svg .how-note-t {
+  font: 500 12px var(--pc-body);
+  fill: var(--pc-text-muted);
+}
+
+.how-svg .how-pip {
+  fill: var(--pc-accent);
+  opacity: 0;
+}
+
+.how-svg .how-mbot {
+  font: 600 11px var(--pc-body);
+  fill: var(--pc-heading);
+  text-anchor: middle;
+}
+
+.how-svg [data-node].is-dim {
+  opacity: 0.35;
+}
+
+.how-svg .how-q {
+  fill: var(--pc-border);
+}
+
+.how-svg .how-qfill {
+  fill: var(--pc-accent);
+  transform: scaleX(0.2);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.how-svg .how-qfill-ember {
+  fill: var(--pc-ember);
+  opacity: 0;
+}
+
+.how-svg .how-evict {
+  fill: var(--pc-ember);
+  opacity: 0;
+}
+
+.how-svg .how-pkt {
+  opacity: 0;
+}
+
+.how-svg [data-inst] .how-inst {
+  fill: transparent;
+  stroke: var(--pc-border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+
+.how-svg [data-inst].is-on .how-inst {
+  fill: var(--pc-surface);
+  stroke: none;
+}
+
+.how-svg [data-inst].is-on {
+  color: var(--pc-accent);
+}
+
+.how-svg [data-inst] svg {
+  color: var(--pc-text-muted);
+}
+
+.how-svg [data-inst].is-on svg {
+  color: var(--pc-accent);
+}
+
+.how-svg [data-inst].is-dim {
+  opacity: 0.35;
+}
+
+.how-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: normal;
+  border: 0;
+}
+
+.how-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pc-space-6);
+  margin: var(--pc-space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-benefits li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pc-space-2);
+  padding-bottom: 10px;
+  font: 500 13px var(--pc-body);
+  color: var(--pc-text-muted);
+  transition: color var(--pc-duration-base) var(--pc-ease);
+}
+
+.how-benefits li.is-on {
+  color: var(--pc-accent-strong);
+}
+
+.how-benefits .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--pc-border);
+  overflow: hidden;
+}
+
+.how-benefits .bar i {
+  display: block;
+  height: 100%;
+  background: var(--pc-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (max-width: 900px) {
+  .how-svg.d {
+    display: none;
+  }
+
+  .how-svg.m {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art .gate {
+    animation: none;
+  }
+
+  .art .torch {
+    animation: none;
+  }
+
+  .hero .glow-l,
+  .hero .glow-r {
+    animation: none;
+    opacity: 0.95;
+  }
+
+  .ember-dot {
+    display: none;
+  }
+
+  .how-svg .how-pkt,
+  .how-svg .how-evict {
+    display: none;
+  }
+}

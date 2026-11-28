@@ -3,22 +3,23 @@ title: Delivery
 description: Queues, drops, and what each bridge does when its destination is down.
 ---
 
-Each bridge gets a queue: 4,096 events or 128 MiB. Full means the oldest event is dropped. The Gateway never waits
-on a bridge. The same loop that reads Discord sends heartbeats, and a stalled loop misses their ACKs and loses the
-connection. Nothing replays a dropped event. Keep receivers fast, and watch the drop counters in
+Each bridge gets a queue: 4,096 events or 128 MiB. Queues are FIFO, and events from different shards interleave
+with no ordering across shards. A full queue drops its oldest event first. The Gateway never waits on a bridge. The
+same loop that reads Discord sends heartbeats, and a stalled loop misses their ACKs and loses the connection. Nothing
+replays a dropped event. Keep receivers fast, and watch the drop counters in
 [Monitoring](/docs/production/monitoring).
 
 A delivery error gets logged and the fanout moves on. Retrying is each bridge's own business, throttled to one log
-line per 10 seconds per bridge. Webhook retries 429s and connection failures up to `max_retries`. JetStream does
-not retry a failed publish. The NATS client underneath reconnects on its own.
+line per 10 seconds per bridge. Delivery is best-effort with metered drops: JetStream does not retry a failed
+publish, so failed publishes are dropped. The NATS client underneath reconnects on its own.
 
 JetStream publishes asynchronously: 4,096 unacked publishes pause delivery until JetStream catches up. NATS
 unreachable means 60 reconnect tries, 2 seconds apart, then Portcullis exits. A slow consumer shows up as a full
 queue dropping its oldest events.
 
 The webhook bridge retries dead connections from 250 ms up to 5 s, and 429s while the receiver honors
-`Retry-After`. Any other non-2xx status drops the event on the spot.
+`Retry-After`. Any other non-2xx answer is dropped and logged on the spot.
 
 <Callout title="Heads up">
-Drops are permanent. Answer 429 if you want an event re-sent.
+Drops are permanent. On the webhook bridge, answer 429 if you want an event re-sent.
 </Callout>

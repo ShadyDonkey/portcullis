@@ -1,0 +1,38 @@
+---
+import { I } from '@/components/icons';
+import { ArrowRight, ArrowsSplit, PlugsConnected } from '@phosphor-icons/react/dist/ssr';
+
+const CARDS = [
+  {
+    icon: ArrowsSplit,
+    name: 'JetStream',
+    text: 'Events wait in a durable queue on NATS until your bot reads them, even if it is down for a while.',
+    link: '/docs/bridges/jetstream',
+    linkLabel: 'JetStream guide',
+  },
+  {
+    icon: PlugsConnected,
+    name: 'Webhook',
+    text: 'Portcullis sends each event to an HTTP endpoint you choose. Handy when your bot is serverless or already speaks HTTP.',
+    link: '/docs/bridges/webhook',
+    linkLabel: 'Webhook guide',
+  },
+];
+---
+
+<section class="border-b border-fd-border py-[88px] max-md:py-16">
+  <div class="mx-auto max-w-[1120px] px-7">
+    <h2 class="mb-3 max-w-[22ch] font-display text-[clamp(26px,3vw,34px)] font-bold leading-[1.05] tracking-[-0.03em] text-pc-heading [text-wrap:balance]">Plug it into your stack.</h2>
+    <p class="mb-8 max-w-[34em] text-base text-fd-muted-foreground">A bridge is how events get from Portcullis to your bot. Use one, or several at once.</p>
+    <div class="bridges-grid">
+      {CARDS.map((card) => (
+        <div class="bridge-card">
+          <div class="bridge-icon"><I icon={card.icon} size={24} /></div>
+          <h3 class="bridge-name">{card.name}</h3>
+          <p class="bridge-text">{card.text}</p>
+          <a class="bridge-link" href={card.link}>{card.linkLabel}<I icon={ArrowRight} size={16} /></a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

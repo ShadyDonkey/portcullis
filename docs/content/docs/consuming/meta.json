@@ -1,5 +1,3 @@
 {
-  "title": "Consuming events",
-  "defaultOpen": false,
-  "pages": ["index", "disgo", "scaling-workers"]
+  "title": "Consuming events"
 }

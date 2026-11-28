@@ -17,7 +17,7 @@ Portcullis POSTs each event to your URL with the body unchanged from Discord.
 <Flow nodes={[
   { label: 'Portcullis', sub: 'POST', hot: true },
   { label: 'Your server', sub: 'answer 2xx' },
-  { label: 'Workers', sub: 'handle event' },
+  { label: 'Your bot', sub: 'handle event' },
 ]} />
 
 One `POST` per event. URL is `url`, or `url/EVENT_NAME` with `event_in_path = true`, percent-escaped, query string kept. Always headers: `Content-Type: application/json`, `User-Agent: portcullis`, `Discord-Event`, `Discord-Shard`, `Discord-Sequence`. With `auth.key` set, the auth header carries the key.

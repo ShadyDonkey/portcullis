@@ -1,12 +1,12 @@
 import { navigate } from 'astro:transitions/client';
 import type { ReactNode } from 'react';
 import { RootProvider } from 'fumadocs-ui/provider/astro';
-import SearchDialog from '@/components/search';
+import DefaultSearchDialog from 'fumadocs-ui/components/dialog/search-default';
 
 export interface ProviderProps {
   /** `Astro.url.pathname` */
   pathname: string;
-  /** `Astro.params` */
+  /** `Astro.params` record from Astro */
   params: Record<string, string | undefined>;
   children?: ReactNode;
 }
@@ -18,7 +18,9 @@ export function Provider({ pathname, params, children }: ProviderProps) {
       params={params}
       navigate={navigate}
       theme={{ enabled: false }}
-      search={{ SearchDialog }}
+      search={{
+        SearchDialog: (props) => <DefaultSearchDialog type="static" api="/api/search" {...props} />,
+      }}
     >
       {children}
     </RootProvider>

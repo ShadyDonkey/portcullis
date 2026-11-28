@@ -10,7 +10,6 @@ intents = ["GUILDS", "GUILD_MESSAGES", "MESSAGE_CONTENT"]
 # api_base_url = "https://discord.com/api"
 
 [discord.sharding]
-reshard_check_interval = "24h"
 # shard_count_override = 100
 
 [portcullis]
@@ -68,16 +67,15 @@ format = "json"
 | --- | --- | --- | --- |
 | `token` | none | yes | Bot token. Expands `${VAR}`, redacted in logs. |
 | `intents` | none | yes | At least one intent. Unknown names fail startup. |
-| `api_base_url` | `https://discord.com/api` | no | Routes the `/gateway/bot` lookup through a proxy. |
+| `api_base_url` | `https://discord.com/api` | no | Routes the `/gateway/bot` lookup through another URL. |
 
 ## `[discord.sharding]`
 
 | Key | Default | Required | Notes |
 | --- | --- | --- | --- |
-| `reshard_check_interval` | none | one of the two | How often Portcullis compares the running shard count with Discord's recommendation. |
-| `shard_count_override` | none | one of the two | Pins a fixed count and skips resharding. Above zero. |
+| `shard_count_override` | none | no | Pins a fixed count instead of Discord's recommendation. Warns when below the recommendation. |
 
-Exactly one of the two keys must be set. Setting both fails startup.
+Leave it unset to follow Discord's recommendation at every startup.
 
 ## `[portcullis]`
 

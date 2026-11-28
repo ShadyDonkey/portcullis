@@ -4,9 +4,9 @@ description: What Portcullis is and how the pieces fit.
 ---
 
 Portcullis holds your bot's Discord Gateway connection so your bot does not have to. It connects as your bot, keeps
-every shard alive, and hands each event to the bridges you enable: NATS JetStream, a webhook, or both.
+every shard alive, and hands each event to the bridges you enable.
 
-Your workers read from those bridges and never open a Gateway socket. Deploy whenever you like. The connection,
+Your bot reads from those bridges and never opens a Gateway socket. Deploy whenever you like. The connection,
 the sessions, and the identify budget stay with Portcullis.
 
 Start with [Getting started](/docs/getting-started). Then read [Events](/docs/how-it-works/events) and

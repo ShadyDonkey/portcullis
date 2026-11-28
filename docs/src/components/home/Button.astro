@@ -1,0 +1,75 @@
+---
+import { I } from '@/components/icons';
+import type { Icon as PhosphorIcon } from '@phosphor-icons/react';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  icon?: PhosphorIcon;
+  iconAfter?: boolean;
+}
+
+const { href, variant = 'primary', icon, iconAfter = false } = Astro.props;
+---
+
+<a href={href} class={`pc-btn pc-btn-${variant}`}>
+  {icon && !iconAfter && <I icon={icon} size={16} />}
+  <span><slot /></span>
+  {icon && iconAfter && <I icon={icon} size={16} />}
+</a>
+
+<style>
+  .pc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    border-radius: var(--pc-radius);
+    text-decoration: none;
+    transition: background-color var(--pc-duration-base) var(--pc-ease), border-color var(--pc-duration-base) var(--pc-ease), color var(--pc-duration-base) var(--pc-ease), transform 120ms var(--pc-ease);
+  }
+  .pc-btn:focus-visible {
+    outline: 2px solid var(--pc-accent);
+    outline-offset: 2px;
+  }
+  .pc-btn-primary {
+    background: var(--pc-accent);
+    border: 1px solid var(--pc-accent);
+    color: var(--pc-bg);
+  }
+  .pc-btn-primary:hover {
+    background: var(--pc-accent-strong);
+    border-color: var(--pc-accent-strong);
+  }
+  .pc-btn-primary svg {
+    transition: transform var(--pc-duration-base) var(--pc-ease);
+  }
+  .pc-btn-primary:hover svg {
+    transform: translateX(3px);
+  }
+  .pc-btn-primary:active {
+    transform: translateY(1px);
+  }
+  .pc-btn-secondary {
+    background: transparent;
+    border: 1px solid var(--pc-border-strong);
+    color: var(--pc-text);
+  }
+  .pc-btn-secondary:hover {
+    border-color: var(--pc-accent);
+    background: var(--pc-bg-raised);
+  }
+  .pc-btn-secondary:active {
+    transform: translateY(1px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pc-btn,
+    .pc-btn-primary svg {
+      transition: none;
+    }
+  }
+</style>

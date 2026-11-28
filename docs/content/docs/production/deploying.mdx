@@ -29,11 +29,11 @@ services:
     command: nats -js --user your-nats-user --pass your-nats-pass
 ```
 
-Working directory is `/app`: config at `/app/data/config.toml`, sessions at `/app/data/state.db`. One `./data` volume holds both. Back it up and restarts resume instead of re-identifying. Publish no ports unless you enable `[http]`.
+Working directory is `/app`: config at `/app/data/config.toml`, sessions at `/app/data/state.db`. One `./data` volume holds both. Back it up and restarts with the same intents and shard count resume instead of re-identifying. Publish no ports unless you enable `[http]`.
 
 `stop_grace_period: 30s` fits the shutdown order: shards stop, the store flushes (2 s), bridges drain (5 s). SIGTERM starts it. The default compose timeout can cut a slow drain short.
 
-Size JetStream retention to the longest your workers can be down. Past `max_age` or `max_bytes`, NATS starts removing unacked messages and those events are gone.
+Size JetStream retention to the longest your bot can be down. Past `max_age` or `max_bytes`, NATS starts removing unacked messages and those events are gone.
 
 ## When Portcullis exits
 
