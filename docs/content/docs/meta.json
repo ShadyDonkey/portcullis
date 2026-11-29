@@ -1,12 +1,10 @@
 {
   "pages": [
     "index",
-    "getting-started",
     "configuration",
     "how-it-works",
+    "changelog",
     "bridges",
-    "consuming",
-    "production",
-    "project"
+    "production"
   ]
 }

@@ -1,0 +1,40 @@
+---
+title: How it works
+description: The pipeline, what a restart does, and how sharding behaves.
+---
+
+Portcullis connects to Discord as your bot, filters what you listed, and hands every published event to each enabled
+bridge. This page is the whole model; every link leads to a detail that changes what you do.
+
+<Flow nodes={[
+  { label: 'Discord', sub: 'sends event' },
+  { label: 'Portcullis', sub: 'filters', hot: true },
+  { label: 'Bridges', sub: 'deliver' },
+]} />
+
+## What leaves
+
+`portcullis.publish` names the events that leave. Matching is exact, so `MESSAGE_CREATE` gets message creations and
+nothing else; `"*"` alone publishes everything received. Nothing is modified on the way: each bridge receives the
+message Discord sent. What your bot does with it depends on the bridge: [Bridges](/docs/bridges) describes the two.
+
+## Queues and drops
+
+Each bridge has its own bounded queue, so a burst waits instead of flooding your receiver. When the queue fills, the
+oldest event drops first and the drop is permanent. Publishing never blocks: a slow bridge never slows Discord.
+Retrying is each bridge's business, on its page.
+
+## Restarts
+
+Portcullis stores each shard's session on disk. Restart with the same intents and shard count and every shard resumes
+where it left off; change either and stored sessions are wiped, every shard identifies fresh. A session Discord
+invalidates re-identifies that shard alone.
+
+Portcullis also exits non-zero on purpose when it cannot keep going, so your restart policy reacts.
+[When Portcullis exits](/docs/production/deploying) lists every case.
+
+## Sharding
+
+The shard count follows Discord's recommendation, fetched at startup; `reshard_check_interval` selects this. Pin a
+fixed number instead with `shard_count_override`. Identifies are paced by the concurrency Discord reports, which is
+why a big bot comes up gradually. Both keys sit in [Configuration](/docs/configuration).

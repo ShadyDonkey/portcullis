@@ -1,3 +1,4 @@
 {
-  "title": "Production"
+  "title": "Production",
+  "pages": ["deploying", "health-checks", "monitoring", "scaling-workers", "upgrading"]
 }

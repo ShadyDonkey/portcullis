@@ -1,13 +1,52 @@
 ---
-title: Introduction
-description: What Portcullis is and how the pieces fit.
+title: Getting started
+description: What Portcullis is, and the shortest path to a running container.
 ---
 
 Portcullis holds your bot's Discord Gateway connection so your bot does not have to. It connects as your bot, keeps
-every shard alive, and hands each event to the bridges you enable.
+every shard alive, and hands each event to the bridges you enable. Your bot reads from those bridges and never opens a
+Gateway socket.
 
-Your bot reads from those bridges and never opens a Gateway socket. Deploy whenever you like. The connection,
-the sessions, and the identify budget stay with Portcullis.
+You need:
 
-Start with [Getting started](/docs/getting-started). Then read [Events](/docs/how-it-works/events) and
-[Delivery](/docs/how-it-works/delivery).
+- Docker.
+- A bot token: create an application in the [Discord developer portal](https://discord.com/developers/applications), add a bot, copy the token. Turn on the intents you will use, `MESSAGE_CONTENT` too.
+- An HTTP endpoint for `WEBHOOK_URL`. Any URL starts the bridge; while it is a placeholder, delivery failures only log.
+
+Save this as `data/config.toml`. `shard_count_override` pins one shard, enough for a test bot; when the bot grows,
+[How it works](/docs/how-it-works) covers the count options.
+
+```toml title="config.toml"
+[discord]
+token = "${DISCORD_TOKEN}"
+intents = ["GUILDS", "GUILD_MESSAGES", "MESSAGE_CONTENT"]
+
+[discord.sharding]
+shard_count_override = 1
+
+[portcullis]
+publish = ["MESSAGE_CREATE"]
+
+[bridges.webhook]
+enabled = true
+url = "${WEBHOOK_URL}"
+```
+
+```bash title="shell"
+mkdir -p data
+docker run -d --name portcullis --restart unless-stopped \
+  --user "$(id -u):$(id -g)" \
+  -v ./data:/app/data \
+  -e DISCORD_TOKEN=your-bot-token \
+  -e WEBHOOK_URL=https://your-server.example/hook \
+  ghcr.io/shadydonkey/portcullis:latest
+```
+
+The `--user` flag runs the container as your host user so it can write its state file into the mounted folder. Windows
+users (PowerShell or Docker Desktop) leave that flag out.
+
+Watch the logs. A healthy start prints `Starting portcullis` and `bridge started`, then keeps running. Problems name
+themselves: a rejected token exits at startup, ungranted intents exit with the close code and a hint.
+
+Next: pick a bridge in [Bridges](/docs/bridges), read [How it works](/docs/how-it-works) for the model, and see every
+key in [Configuration](/docs/configuration).

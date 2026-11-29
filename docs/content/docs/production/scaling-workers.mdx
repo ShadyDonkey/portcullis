@@ -1,0 +1,18 @@
+---
+title: Scaling your bot
+description: One durable consumer, N copies of your bot, no extra Gateway connections.
+---
+
+With the JetStream bridge, work-queue retention hands each message to exactly one consumer and removes it on ack.
+Point N copies of your bot at the same durable name and they split the delivery.
+[NATS JetStream durable consumers](https://docs.nats.io/nats-concepts/jetstream/consumers) behave like a queue. Adding
+a copy is a restart, not a migration; the Gateway connections never notice.
+
+Set `AckWait` above your worst case per event, retries included. If a copy dies mid-event the message stays unacked,
+comes back after the wait, and the price is occasionally doing an event twice.
+
+One stream hands each message to one consumer, so independent consumers cannot each get a copy. Either run the
+webhook bridge alongside JetStream and give each system its own receiver, or fan out inside the one consumer and ack
+once every destination has the event.
+
+Webhook receivers carry no state between deliveries, so they scale behind any load balancer.

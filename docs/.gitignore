@@ -4,7 +4,7 @@ dist/
 .astro/
 
 # generated docs content
-content/docs/project/changelog.mdx
+content/docs/changelog.mdx
 
 # dependencies
 node_modules/

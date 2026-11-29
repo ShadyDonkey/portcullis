@@ -1,7 +1,7 @@
 const [, , inputArg, outputArg] = process.argv;
 
-const input = inputArg ?? `${import.meta.dir}/../CHANGELOG.md`;
-const output = outputArg ?? `${import.meta.dir}/../content/docs/project/changelog.mdx`;
+const input = inputArg ?? `${import.meta.dir}/../../CHANGELOG.md`;
+const output = outputArg ?? `${import.meta.dir}/../content/docs/changelog.mdx`;
 
 const frontmatter = `---
 title: Changelog

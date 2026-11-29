@@ -1,65 +1,25 @@
 ---
 title: Configuration
-description: Every key, its default, and what breaks when it is wrong.
+description: Every global key, its default, and what breaks when it is wrong.
 ---
+
+Portcullis loads `data/config.toml`, nothing else. The path cannot be overridden, and a missing file or an unknown key
+is a startup error. Values expand `${VAR}` and secrets redact themselves in logs.
 
 ```toml title="config.toml"
 [discord]
 token = "${DISCORD_TOKEN}"
 intents = ["GUILDS", "GUILD_MESSAGES", "MESSAGE_CONTENT"]
-# api_base_url = "https://discord.com/api"
 
 [discord.sharding]
-# shard_count_override = 100
+shard_count_override = 1
 
 [portcullis]
 publish = ["MESSAGE_CREATE", "MESSAGE_DELETE"]
-# state_path = "data/state.db"
-
-[bridges.jetstream]
-enabled = true
-url = "${NATS_URL}"
-username = "${NATS_USERNAME}"
-password = "${NATS_PASSWORD}"
-# connection_name = "portcullis"
-
-[bridges.jetstream.stream]
-# name = "DISCORD_EVENTS"
-# subject_prefix = "events"
-# max_age = "2h"
-# max_bytes = "256MB"
-
-[bridges.webhook]
-enabled = false
-url = "${WEBHOOK_URL}"
-# event_in_path = false
-# fire_and_forget = false
-# max_retries = 3
-
-[bridges.webhook.auth]
-# key = "${WEBHOOK_KEY}"
-# header = "X-API-Key"
-
-[http]
-enabled = false
-listen = ":3333"
-
-[http.auth]
-# header = "X-API-Key"
-key = "${HTTP_AUTH_KEY}"
-
-[http.healthz]
-require_auth = true
-show_stats = false
-
-[observability]
-otel_enabled = false
-sentry_enabled = false
-
-[log]
-level = "info"
-format = "json"
 ```
+
+Bridge keys live on the bridge pages: [JetStream](/docs/bridges/jetstream), [Webhook](/docs/bridges/webhook). Every
+key below applies to every setup.
 
 ## `[discord]`
 
@@ -71,57 +31,47 @@ format = "json"
 
 ## `[discord.sharding]`
 
+Exactly one of these two keys must be set. Setting both fails startup.
+
 | Key | Default | Required | Notes |
 | --- | --- | --- | --- |
-| `shard_count_override` | none | no | Pins a fixed count instead of Discord's recommendation. Warns when below the recommendation. |
-
-Leave it unset to follow Discord's recommendation at every startup.
+| `shard_count_override` | none | one of the two | Pins a fixed count instead of Discord's recommendation. Warns when below it. |
+| `reshard_check_interval` | none | one of the two | Follows Discord's recommended shard count, fetched at startup. Go duration, above zero. |
 
 ## `[portcullis]`
 
 | Key | Default | Required | Notes |
 | --- | --- | --- | --- |
 | `publish` | none | yes | Exact event type names. `"*"` alone publishes everything. |
-| `state_path` | `data/state.db` | no | Where shard sessions live. |
-
-## `[bridges.jetstream]`
-
-| Key | Default | Required | Notes |
-| --- | --- | --- | --- |
-| `enabled` | `false` | yes | At least one bridge must be enabled. |
-| `url` | none | yes | NATS server URL. Expands `${VAR}`. |
-| `username` | none | yes | NATS user. Expands `${VAR}`. |
-| `password` | none | yes | NATS password. Expands `${VAR}`, redacted in logs. |
-| `connection_name` | `portcullis` | no | Name the NATS client uses. |
-| `stream.name` | `DISCORD_EVENTS` | no | Letters, numbers, underscores. |
-| `stream.subject_prefix` | `events` | no | Letters, numbers, underscores. |
-| `stream.max_age` | `2h` | no | Go duration, above zero. |
-| `stream.max_bytes` | `256MB` | no | Human size, above zero. |
-
-## `[bridges.webhook]`
-
-| Key | Default | Required | Notes |
-| --- | --- | --- | --- |
-| `enabled` | `false` | yes | At least one bridge must be enabled. |
-| `url` | none | yes | `http` or `https` URL with a host. Expands `${VAR}`. |
-| `event_in_path` | `false` | no | `true` posts to `url/EVENT_NAME` instead of `url`. |
-| `fire_and_forget` | `false` | no | `true` ignores the response entirely. |
-| `max_retries` | `3` | no | Retries per event. 0 to 10. |
-| `auth.key` | none | no | No key disables auth. |
-| `auth.header` | `X-API-Key` | no | Letters, numbers, dashes, underscores. |
+| `state_path` | `data/state.db` | no | Where sessions and global state live. |
 
 ## `[http]`
 
 | Key | Default | Required | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `false` | no | Serves `/healthz`, `/readyz`, and stats. |
+| `enabled` | `false` | no | Serves `/healthz` and `/readyz`; `/stats` needs `[http.stats]`. |
 | `listen` | `:3333` | no | Address to listen on. Not empty when enabled. |
-| `auth.header` | `X-API-Key` | no | Header carrying the key. |
-| `auth.key` | none | when auth is on | Plain value comparison. Expands `${VAR}`. |
-| `healthz.require_auth` | `true` | no | Require the auth header on `/healthz`. |
-| `healthz.show_stats` | `false` | no | Register the stats endpoint. |
 
-Auth on means every route requires the header by default. Each of `/healthz`, `/readyz`, and stats can opt out with `disable_auth` (default `false`). One toggle in `[http.auth]` switches auth off for everything. With no key configured, Portcullis generates one once and saves it in the state database.
+## `[http.auth]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `true` | no | `false` disables auth for every route. |
+| `header` | `X-API-Key` | no | Header carrying the key. Letters, numbers, dashes, underscores. |
+| `key` | generated | when a route is protected | Expands `${VAR}`. With no key, one is generated, saved hashed, and printed once at startup. |
+
+## `[http.zroutes]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `disable_auth` | `false` | no | Serves `/healthz` and `/readyz` without the header. Needs `http.auth.enabled = true`. |
+
+## `[http.stats]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | no | Registers `/stats`. |
+| `disable_auth` | `false` | no | Serves `/stats` without the header. Needs `http.stats.enabled` and `http.auth.enabled = true`. |
 
 ## `[observability]`
 
@@ -139,11 +89,13 @@ Auth on means every route requires the header by default. Each of `/healthz`, `/
 
 ## Value syntax
 
-`${VAR}` pulls from the environment in any value. Missing variables fail startup naming the key. A literal `$` is written `$$`. Durations use Go syntax (`24h`, `500ms`). Byte sizes use human syntax (`256MB`, `1GB`, `512MiB`).
+`${VAR}` pulls from the environment in any value. Missing variables fail startup naming the key. A literal `$` is
+written `$$`. Durations use Go syntax (`24h`, `500ms`). Byte sizes use human syntax (`256MB`, `1GB`, `512MiB`).
 
 ## Startup errors worth knowing
 
 - Unknown keys fail startup naming the key.
 - At least one bridge must have `enabled = true`.
+- Exactly one sharding key; both set or neither set fails startup.
 - Sentry without `SENTRY_DSN` fails startup.
 - The HTTP server with an empty `listen` fails startup.
