@@ -378,6 +378,8 @@ func (b *Bolt) Close(ctx context.Context) error {
 
 			var errs []error
 
+			// The final flush may outlast ctx on a stuck disk: it must complete (session
+			// state is what lets shards resume), and bbolt cannot cancel a write in progress.
 			if err := b.flush(); err != nil {
 				errs = append(errs, fmt.Errorf("final state flush: %w", err))
 			}
