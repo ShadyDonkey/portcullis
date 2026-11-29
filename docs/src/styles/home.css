@@ -111,6 +111,142 @@
   display: block;
 }
 
+.hero-gate-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  aspect-ratio: 400 / 450;
+}
+
+.hero-gate-stage > svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-gate-control,
+.hero-wild {
+  inset: 9.7778% 13.5% 11.1111%;
+  border-radius: 50% 50% 0 0 / 41.0112% 41.0112% 0 0;
+}
+
+.hero-gate-control {
+  position: absolute;
+  z-index: 3;
+  cursor: grab;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-gate-control:active {
+  cursor: grabbing;
+}
+
+.hero-gate-control:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 4px;
+}
+
+.hero-wild {
+  --wild-veil: rgb(20 5 18 / 0.58);
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 28px 18px 48px;
+  color: var(--pc-heading);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(255 79 163 / 0.34), transparent 48%),
+    radial-gradient(circle at 20% 70%, rgb(255 45 143 / 0.78), transparent 32%),
+    radial-gradient(circle at 80% 70%, rgb(255 45 143 / 0.78), transparent 32%),
+    radial-gradient(ellipse at 50% 100%, rgb(147 51 234 / 0.72), transparent 58%),
+    linear-gradient(180deg, rgb(88 20 112 / 0.78), var(--wild-veil));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 79 163 / 0.3),
+    inset 0 0 60px rgb(255 45 143 / 0.32),
+    0 0 70px rgb(255 45 143 / 0.28);
+  backdrop-filter: blur(14px) saturate(1.45) contrast(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(1.45) contrast(1.04);
+}
+
+.hero-wild-brand {
+  margin-bottom: 4px;
+  color: var(--pc-accent-strong);
+  font: 700 clamp(9px, 1.3vw, 11px) / 1 var(--pc-mono);
+  letter-spacing: 0.18em;
+  text-shadow: 0 2px 16px rgb(20 5 18 / 0.9);
+}
+
+.hero-wild-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--pc-display);
+  font-size: clamp(40px, 7.5vw, 64px);
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.075em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 26px rgb(20 5 18 / 0.92);
+  transform-origin: 50% 70%;
+}
+
+.hero-wild-line {
+  display: block;
+}
+
+.hero-wild-tagline {
+  max-width: 25ch;
+  color: rgb(255 255 255 / 0.78);
+  font-size: clamp(10px, 2.4vw, 12px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  text-shadow: 0 2px 14px rgb(20 5 18 / 0.9);
+}
+
+.hero-wild-stamp {
+  position: absolute;
+  right: 18px;
+  bottom: 38px;
+  padding: 7px 9px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: rgb(20 5 18 / 0.35);
+  color: #fff;
+  font: 700 9px / 1 var(--pc-mono);
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  opacity: 0.88;
+  transform: rotate(-8deg);
+  box-shadow: 0 0 18px rgb(255 45 143 / 0.45);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero-wild {
+    --wild-veil: rgb(20 5 18 / 0.94);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-gate-stage {
+    max-width: 300px;
+  }
+}
+
 .art .gate {
   animation: gate-settle var(--pc-motion-lift) var(--pc-ease) 1;
   transition: transform 300ms var(--pc-ease);

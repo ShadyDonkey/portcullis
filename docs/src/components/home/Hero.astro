@@ -7,6 +7,9 @@ const OPEN_X = 54;
 const OPEN_W = 292;
 const OPEN_CX = OPEN_X + OPEN_W / 2;
 const FLOOR_Y = 400;
+const OPEN_TOP = 44;
+const GATE_BOTTOM = 368;
+const GATE_TRAVEL = GATE_BOTTOM - OPEN_TOP + 12;
 const SILL_H = 18;
 const PIER_W = 34;
 const COURSE_H = 26;
@@ -20,7 +23,7 @@ const OPEN_BOTTOM = FLOOR_Y;
 const OPEN_PATH = `M ${OPEN_X} ${OPEN_BOTTOM} V 190 a 146 146 0 0 1 ${OPEN_W} 0 V ${OPEN_BOTTOM} Z`;
 
 const BARS_X = [80, 120, 160, 200, 240, 280, 320];
-const RIM_PATH = BARS_X.map((x) => `M ${x - 5} 0 H ${x + 5} V 325 L ${x} 368 Z`).join(' ');
+const RIM_PATH = BARS_X.map((x) => `M ${x - 5} 0 H ${x + 5} V 325 L ${x} ${GATE_BOTTOM} Z`).join(' ');
 const RIVET_ROWS = [113, 189, 265];
 const RIVETS = RIVET_ROWS.flatMap((y) => BARS_X.map((x) => ({ x, y })));
 
@@ -113,86 +116,111 @@ const chainLinks = (curve: (typeof CHAIN_CURVES)[number]) =>
       </div>
     </div>
     <div class="art">
-      <svg class="mx-auto block h-auto w-full max-w-[400px] max-md:max-w-[300px]" viewBox="0 0 400 450" role="img" aria-label="A portcullis gate under a stone arch, lit by firelight">
-        <defs>
-          <clipPath id="hero-open"><path d={OPEN_PATH}></path></clipPath>
-          <radialGradient id="hero-fire" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stop-color="#ffc766" stop-opacity=".5"></stop>
-            <stop offset=".55" stop-color="#ff8a4c" stop-opacity=".22"></stop>
-            <stop offset="1" stop-color="#ff6b2c" stop-opacity="0"></stop>
-          </radialGradient>
-          <linearGradient id="hero-ironv" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stop-color="#101010"></stop>
-            <stop offset=".3" stop-color="#4a4a4a"></stop>
-            <stop offset=".5" stop-color="#707070"></stop>
-            <stop offset=".7" stop-color="#333333"></stop>
-            <stop offset="1" stop-color="#141414"></stop>
-          </linearGradient>
-          <linearGradient id="hero-rim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ff8a4c" stop-opacity="0"></stop>
-            <stop offset=".72" stop-color="#ff8a4c" stop-opacity=".07"></stop>
-            <stop offset=".88" stop-color="#ff9a3d" stop-opacity=".2"></stop>
-            <stop offset="1" stop-color="#ffc766" stop-opacity=".3"></stop>
-          </linearGradient>
-        </defs>
-        <g clip-path="url(#hero-open)">
-          <rect x={OPEN_X} y="44" width={OPEN_W} height={OPEN_BOTTOM - 44} fill="#141414"></rect>
-          <ellipse class="torch" cx={OPEN_CX} cy="330" rx="150" ry="110" fill="url(#hero-fire)"></ellipse>
-          <g class="gate">
-            {BARS_X.map((x) => (
-              <g>
-                <path d={`M ${x - 5} 0 H ${x + 5} V 325 L ${x} 368 Z`} fill="url(#hero-ironv)"></path>
-                <path d={`M ${x - 2.5} 8 V 320`} fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"></path>
+      <div class="hero-gate-stage" data-hero-gate-stage data-gate-travel={GATE_TRAVEL}>
+        <svg class="mx-auto block h-auto w-full max-w-[400px] max-md:max-w-[300px]" viewBox="0 0 400 450" role="img" aria-label="A portcullis gate under a stone arch, lit by firelight">
+          <defs>
+            <clipPath id="hero-open"><path d={OPEN_PATH}></path></clipPath>
+            <radialGradient id="hero-fire" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffc766" stop-opacity=".5"></stop>
+              <stop offset=".55" stop-color="#ff8a4c" stop-opacity=".22"></stop>
+              <stop offset="1" stop-color="#ff6b2c" stop-opacity="0"></stop>
+            </radialGradient>
+            <linearGradient id="hero-ironv" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#101010"></stop>
+              <stop offset=".3" stop-color="#4a4a4a"></stop>
+              <stop offset=".5" stop-color="#707070"></stop>
+              <stop offset=".7" stop-color="#333333"></stop>
+              <stop offset="1" stop-color="#141414"></stop>
+            </linearGradient>
+            <linearGradient id="hero-rim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ff8a4c" stop-opacity="0"></stop>
+              <stop offset=".72" stop-color="#ff8a4c" stop-opacity=".07"></stop>
+              <stop offset=".88" stop-color="#ff9a3d" stop-opacity=".2"></stop>
+              <stop offset="1" stop-color="#ffc766" stop-opacity=".3"></stop>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#hero-open)">
+            <rect x={OPEN_X} y={OPEN_TOP} width={OPEN_W} height={OPEN_BOTTOM - OPEN_TOP} fill="#141414"></rect>
+            <ellipse class="torch" cx={OPEN_CX} cy="330" rx="150" ry="110" fill="url(#hero-fire)"></ellipse>
+            <g data-hero-gate>
+              <g class="gate">
+                {BARS_X.map((x) => (
+                  <g>
+                    <path d={`M ${x - 5} 0 H ${x + 5} V 325 L ${x} ${GATE_BOTTOM} Z`} fill="url(#hero-ironv)"></path>
+                    <path d={`M ${x - 2.5} 8 V 320`} fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"></path>
+                  </g>
+                ))}
+                <path d={RIM_PATH} fill="url(#hero-rim)"></path>
+                <rect x="40" y="108" width="320" height="10" fill="#232323"></rect>
+                <rect x="40" y="184" width="320" height="10" fill="#232323"></rect>
+                <rect x="40" y="260" width="320" height="10" fill="#232323"></rect>
+                {RIVETS.map(({ x, y }) => (
+                  <g>
+                    <rect x={x - 8} y={y - 8} width="16" height="16" rx="2" fill="#262626" stroke="#141414" stroke-width="1"></rect>
+                    <circle cx={x} cy={y} r="4.5" fill="#3a3a3a" stroke="#141414" stroke-width="1"></circle>
+                  </g>
+                ))}
               </g>
-            ))}
-            <path d={RIM_PATH} fill="url(#hero-rim)"></path>
-            <rect x="40" y="108" width="320" height="10" fill="#232323"></rect>
-            <rect x="40" y="184" width="320" height="10" fill="#232323"></rect>
-            <rect x="40" y="260" width="320" height="10" fill="#232323"></rect>
-            {RIVETS.map(({ x, y }) => (
-              <g>
-                <rect x={x - 8} y={y - 8} width="16" height="16" rx="2" fill="#262626" stroke="#141414" stroke-width="1"></rect>
-                <circle cx={x} cy={y} r="4.5" fill="#3a3a3a" stroke="#141414" stroke-width="1"></circle>
-              </g>
+            </g>
+            {CHAIN_CURVES.flatMap(chainLinks).map((link) => (
+              <rect
+                x={link.x - link.width / 2}
+                y={link.y - link.height / 2}
+                width={link.width}
+                height={link.height}
+                rx="2.25"
+                fill="none"
+                stroke="#2e2e2e"
+                stroke-width="1.4"
+                transform={`rotate(${link.angle} ${link.x} ${link.y})`}
+              ></rect>
             ))}
           </g>
-          {CHAIN_CURVES.flatMap(chainLinks).map((link) => (
-            <rect
-              x={link.x - link.width / 2}
-              y={link.y - link.height / 2}
-              width={link.width}
-              height={link.height}
-              rx="2.25"
-              fill="none"
-              stroke="#2e2e2e"
-              stroke-width="1.4"
-              transform={`rotate(${link.angle} ${link.x} ${link.y})`}
-            ></rect>
+          {COURSES.map((y, i) => (
+            <g>
+              <rect x={PIER_LEFT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={COURSE_TONES[i]} stroke="#141414" stroke-width="1"></rect>
+              <rect x={PIER_LEFT_X} y={y + 1} width={PIER_W} height="1" fill="#2e2e2e"></rect>
+              <line x1={pierJointX(PIER_LEFT_X, i)} y1={y + 3} x2={pierJointX(PIER_LEFT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
+              <rect x={PIER_RIGHT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={COURSE_TONES[i]} stroke="#141414" stroke-width="1"></rect>
+              <rect x={PIER_RIGHT_X} y={y + 1} width={PIER_W} height="1" fill="#2e2e2e"></rect>
+              <line x1={pierJointX(PIER_RIGHT_X, i)} y1={y + 3} x2={pierJointX(PIER_RIGHT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
+            </g>
           ))}
-        </g>
-        {COURSES.map((y, i) => (
-          <g>
-            <rect x={PIER_LEFT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={COURSE_TONES[i]} stroke="#141414" stroke-width="1"></rect>
-            <rect x={PIER_LEFT_X} y={y + 1} width={PIER_W} height="1" fill="#2e2e2e"></rect>
-            <line x1={pierJointX(PIER_LEFT_X, i)} y1={y + 3} x2={pierJointX(PIER_LEFT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
-            <rect x={PIER_RIGHT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={COURSE_TONES[i]} stroke="#141414" stroke-width="1"></rect>
-            <rect x={PIER_RIGHT_X} y={y + 1} width={PIER_W} height="1" fill="#2e2e2e"></rect>
-            <line x1={pierJointX(PIER_RIGHT_X, i)} y1={y + 3} x2={pierJointX(PIER_RIGHT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
-          </g>
-        ))}
-        <rect x={SILL_X} y={FLOOR_Y} width={SILL_W} height={SILL_H} fill="#262626" stroke="#141414" stroke-width="1"></rect>
-        <rect x={SILL_X} y={FLOOR_Y} width={SILL_W} height="2" fill="#3a3a3a"></rect>
-        {Array.from({ length: VOUSSOIRS }, (_, i) => (
-          <path
-            d={voussoirPath(i)}
-            fill={VOUSSOIR_TONES[i]}
-            stroke="#141414"
-            stroke-width="2"
-          />
-        ))}
-        <path d={`M ${archPt(ARCH_R_OUT + 5, 180)} A ${ARCH_R_OUT + 5} ${ARCH_R_OUT + 5} 0 0 1 ${archPt(ARCH_R_OUT + 5, 0)}`} fill="none" stroke="#2a2a2a" stroke-width="1.5"></path>
-        <path d={`M ${archPt(ARCH_R_IN - 3, 176)} A ${ARCH_R_IN - 3} ${ARCH_R_IN - 3} 0 0 1 ${archPt(ARCH_R_IN - 3, 4)}`} fill="none" stroke="#ff9a3d" stroke-opacity=".45" stroke-width="1.5"></path>
-      </svg>
+          <rect x={SILL_X} y={FLOOR_Y} width={SILL_W} height={SILL_H} fill="#262626" stroke="#141414" stroke-width="1"></rect>
+          <rect x={SILL_X} y={FLOOR_Y} width={SILL_W} height="2" fill="#3a3a3a"></rect>
+          {Array.from({ length: VOUSSOIRS }, (_, i) => (
+            <path
+              d={voussoirPath(i)}
+              fill={VOUSSOIR_TONES[i]}
+              stroke="#141414"
+              stroke-width="2"
+            />
+          ))}
+          <path d={`M ${archPt(ARCH_R_OUT + 5, 180)} A ${ARCH_R_OUT + 5} ${ARCH_R_OUT + 5} 0 0 1 ${archPt(ARCH_R_OUT + 5, 0)}`} fill="none" stroke="#2a2a2a" stroke-width="1.5"></path>
+          <path d={`M ${archPt(ARCH_R_IN - 3, 176)} A ${ARCH_R_IN - 3} ${ARCH_R_IN - 3} 0 0 1 ${archPt(ARCH_R_IN - 3, 4)}`} fill="none" stroke="#ff9a3d" stroke-opacity=".45" stroke-width="1.5"></path>
+        </svg>
+        <div
+          class="hero-gate-control"
+          data-hero-gate-control
+          role="slider"
+          tabindex="0"
+          aria-orientation="vertical"
+          aria-label="Lift the portcullis gate"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={0}
+          aria-valuetext="Closed"
+        ></div>
+        <div class="hero-wild" data-hero-wild aria-hidden="true">
+          <span class="hero-wild-brand" data-hero-wild-meta>PORTCULLIS AFTER DARK</span>
+          <span class="hero-wild-title">
+            <span class="hero-wild-line" data-hero-wild-line>WILD</span>
+            <span class="hero-wild-line" data-hero-wild-line>INSIDE</span>
+          </span>
+          <span class="hero-wild-tagline" data-hero-wild-meta>The gate isn’t the only thing opening.</span>
+          <span class="hero-wild-stamp" data-hero-wild-stamp>OPEN LATE</span>
+        </div>
+      </div>
       <span class="ember-dot" style="--ex: 16%; --ed: 0s;" aria-hidden="true"></span>
       <span class="ember-dot" style="--ex: 28%; --ed: 1.4s;" aria-hidden="true"></span>
       <span class="ember-dot" style="--ex: 40%; --ed: 2.8s;" aria-hidden="true"></span>

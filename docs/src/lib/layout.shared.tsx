@@ -1,5 +1,5 @@
 import type { BaseLayoutProps, LinkItemType } from 'fumadocs-ui/layouts/shared';
-import { GithubLogoIcon } from '@phosphor-icons/react/dist/ssr';
+import { DiscordLogoIcon, GithubLogoIcon } from '@phosphor-icons/react/dist/ssr';
 import { Wordmark } from '@/components/wordmark';
 import { searchTriggerSlots } from '@/components/search-trigger';
 
@@ -16,6 +16,15 @@ export const navLinks: LinkItemType[] = [
     icon: <GithubLogoIcon size={16} aria-hidden="true" />,
     label: 'GitHub',
     text: 'GitHub',
+    external: true,
+    on: 'nav',
+  },
+  {
+    type: 'icon',
+    url: 'https://discord.gg/TeqtQ67HMY',
+    icon: <DiscordLogoIcon size={16} aria-hidden="true" />,
+    label: 'Discord',
+    text: 'Discord',
     external: true,
     on: 'nav',
   },

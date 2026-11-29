@@ -59,11 +59,11 @@ export function serializeComponentEmbed({
           type: 12,
           items: [{ media: { url: siteMediaUrl(imageUrl, site) } }],
         },
-        { type: 14, spacing: 1 },
+        // { type: 14, spacing: 1 },
         {
           type: 1,
           components: [
-            { type: 2, style: 5, url: documentationUrl, label: 'Documentation' },
+            // { type: 2, style: 5, url: documentationUrl, label: 'Documentation' },
             { type: 2, style: 5, url: documentationUrl, label: 'Getting started' },
             { type: 2, style: 5, url: githubUrl, label: 'GitHub' },
           ],
