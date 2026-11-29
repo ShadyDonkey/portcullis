@@ -500,11 +500,12 @@ function buildLayer(
         { '--filter-border': '35%', ...(pulseScale ? { scale: 1 } : {}) },
         { '--filter-border': '100%', ...(pulseScale ? { scale: 1.06 } : {}), duration: 0.12, ease: 'power2.out', immediateRender: false },
       );
-      pulse.to(
-        element,
-        { '--filter-border': '35%', ...(pulseScale ? { scale: 1 } : {}) },
-        { duration: 0.12, ease: 'power2.in' },
-      );
+      pulse.to(element, {
+        '--filter-border': '35%',
+        ...(pulseScale ? { scale: 1 } : {}),
+        duration: 0.12,
+        ease: 'power2.in',
+      });
       pulse.eventCallback('onComplete', clearPulse);
       pulse.eventCallback('onInterrupt', clearPulse);
       run.add(pulse, at);
