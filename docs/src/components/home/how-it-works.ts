@@ -55,8 +55,17 @@ const OUT_Y = centerOf(ROWS_COMPACT, 6);
 const LANE_YS = [3, 5, 7, 9].map((row) => centerOf(ROWS_COMPACT, row));
 const BRANCH_YS = [3, 9].map((row) => centerOf(ROWS_COMPACT, row));
 
-/* Branch traffic per cycle: JetStream 3, Webhook 1. */
-const BRANCH_DOTS = [3, 1];
+/* Eight events repeat across two four-lane rounds. */
+const EVENT_FATES = [
+  'gate-drop',
+  'webhook-pass',
+  'webhook-drop',
+  'webhook-pass',
+  'webhook-drop',
+  'webhook-drop',
+  'gate-drop',
+  'webhook-drop',
+] as const;
 
 interface Layer {
   switchState: (next: State, hadFilters: boolean) => void;
@@ -105,8 +114,8 @@ export async function initHowItWorks(): Promise<void> {
         state === 'bot'
           ? 'Without Portcullis. Your bot holds the connection: four shards connect straight to your bot, and every deploy reconnects them.'
           : filters === 'on'
-            ? 'With Portcullis. Four shards stay inside Portcullis and feed the JetStream and Webhook bridges. Global filters limit which events leave Portcullis. Webhook has its own optional filter and only receives guild events. JetStream has no filter and receives everything that passes the global filter.'
-            : 'With Portcullis. Four shards stay inside Portcullis and feed the JetStream and Webhook bridges. Filters off.';
+            ? 'With Portcullis. Filters drop some events at the gate. JetStream gets every passed event; Webhook gets only guild events.'
+            : 'With Portcullis. Some events drop at the gate. JetStream gets every passed event; Webhook gets only some.';
     }
   };
 
@@ -205,6 +214,8 @@ function buildLayer(
   const cards = find('.how-card');
   const blines = find('.how-bline');
   const panels = find('.how-panel, .how-nofilter');
+  const webhookPanel = panels[1]!;
+  const webhookTick = ticks[0]!;
   const panelRows = find('.how-stage .how-pr');
   const captionBot = req('.how-caption [data-only="bot"]');
   const captionPc = req('.how-caption [data-only="pc"]');
@@ -234,8 +245,17 @@ function buildLayer(
     if (resolved.length === COLS_COMPACT.length) resolvedCols = resolved;
   };
 
+  const clearPulseProps = () => {
+    for (const element of animated) {
+      element.style.removeProperty('--endpoint-border');
+      element.style.removeProperty('--filter-border');
+    }
+    gsap.set([gateNode, webhookTick], { clearProps: 'scale' });
+  };
+
   const resetInline = () => {
     gsap.set(animated, { clearProps: 'all' });
+    clearPulseProps();
     gsap.set(stage, { clearProps: 'gridTemplateColumns,gridTemplateRows' });
   };
 
@@ -285,7 +305,7 @@ function buildLayer(
         at + 0.2,
       );
     } else {
-      tl.to(panelRows, { autoAlpha: 0, duration: 0.1, ease: 'none' }, at);
+      tl.to(panelRows, { autoAlpha: 0, duration: 0.1, ease: 'power2.in' }, at);
       tl.fromTo(
         panels,
         { clipPath: 'inset(0 0 0% 0)' },
@@ -311,7 +331,7 @@ function buildLayer(
   };
 
   const buildStateMaster = (next: State, hadFilters: boolean): Timeline => {
-    const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
+    const tl = gsap.timeline({ defaults: { ease: 'power3.inOut' } });
     const toBot = next === 'bot';
 
     /* Zone, gate, label. */
@@ -323,9 +343,9 @@ function buildLayer(
       tl.fromTo(gateNode, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 0.6, duration: 0.25, clearProps: 'all' }, 0.05);
       tl.from(labelPc, { opacity: 1, duration: 0.4, clearProps: 'opacity' }, 0);
     } else {
-      tl.from(zoneAmber, { autoAlpha: 0, duration: 0.35, clearProps: 'all' }, 0.05);
+      tl.from(zoneAmber, { autoAlpha: 0, duration: 0.35, clearProps: 'all' }, 0.1);
       tl.fromTo(zoneGhost, { autoAlpha: 0.5 }, { autoAlpha: 0, duration: 0.35, clearProps: 'all' }, 0);
-      tl.from(gateReal, { scaleY: 0, transformOrigin: '50% 50%', duration: 0.35, clearProps: 'transform' }, 0.1);
+      tl.from(gateReal, { scaleY: 0, transformOrigin: '50% 50%', duration: 0.35, clearProps: 'transform' }, 0);
       tl.fromTo(gateGhost, { autoAlpha: 0.5 }, { autoAlpha: 0, duration: 0.3, clearProps: 'all' }, 0.05);
       tl.from(gateNode, { autoAlpha: 0, scale: 0.6, duration: 0.3, clearProps: 'all' }, 0.4);
       tl.from(labelPc, { opacity: 0.5, duration: 0.4, clearProps: 'opacity' }, 0);
@@ -335,7 +355,7 @@ function buildLayer(
     const slide = startEdge(resolvedCols, 15) - startEdge(resolvedCols, 5);
     tl.from(
       shards,
-      { x: toBot ? -slide : slide, duration: 0.55, stagger: 0.04, clearProps: 'transform' },
+      { x: toBot ? -slide : slide, duration: 0.55, ease: 'expo.out', stagger: { each: 0.04, from: 'center' }, clearProps: 'transform' },
       0.05,
     );
 
@@ -345,33 +365,33 @@ function buildLayer(
       tl.fromTo(lanesGate, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, clearProps: 'all' }, 0.1);
       tl.from(
         lanesBot,
-        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.5, stagger: 0.05, clearProps: 'all' },
+        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.5, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' },
         0.15,
       );
     } else {
       tl.from(
         lanesAmber,
-        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.45, stagger: 0.05, clearProps: 'all' },
-        0.15,
+        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.45, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' },
+        0.2,
       );
       tl.from(
         lanesGate,
-        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.45, stagger: 0.05, clearProps: 'all' },
+        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.45, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' },
         0.25,
       );
       tl.fromTo(
         lanesBot,
         { autoAlpha: 1, scaleX: 1 },
-        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.3, stagger: 0.05, clearProps: 'all' },
+        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.3, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' },
         0.05,
       );
     }
 
     /* Handlers. */
     if (toBot) {
-      tl.from(handlersBot, { autoAlpha: 0, x: 8, duration: 0.3, stagger: 0.05, clearProps: 'all' }, 0.35);
+      tl.from(handlersBot, { autoAlpha: 0, x: 8, duration: 0.3, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' }, 0.35);
     } else {
-      tl.fromTo(handlersBot, { autoAlpha: 1, x: 0 }, { autoAlpha: 0, x: 8, duration: 0.25, stagger: 0.05, clearProps: 'all' }, 0.05);
+      tl.fromTo(handlersBot, { autoAlpha: 1, x: 0 }, { autoAlpha: 0, x: 8, duration: 0.25, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' }, 0.05);
     }
 
     /* The Portcullis plumbing: fork, output, branches, ticks, cards, lines. */
@@ -384,17 +404,17 @@ function buildLayer(
       tl.from(out, { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.2, clearProps: 'all' }, 0.4);
       tl.from(
         branches,
-        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.25, stagger: 0.05, clearProps: 'all' },
+        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.25, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' },
         0.45,
       );
       tl.from(ticks, { autoAlpha: 0, scale: 0.5, duration: 0.2, stagger: 0.05, clearProps: 'all' }, 0.55);
-      tl.from(cards, { autoAlpha: 0, y: 8, duration: 0.2, stagger: 0.05, clearProps: 'all' }, 0.6);
+      tl.from(cards, { autoAlpha: 0, y: 8, duration: 0.2, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' }, 0.6);
       tl.from(
         blines,
-        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.2, stagger: 0.05, clearProps: 'all' },
+        { autoAlpha: 0, scaleX: 0, transformOrigin: 'left center', duration: 0.2, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' },
         0.65,
       );
-      tl.from(handlersPc, { autoAlpha: 0, x: 8, duration: 0.2, stagger: 0.05, clearProps: 'all' }, 0.7);
+      tl.from(handlersPc, { autoAlpha: 0, x: 8, duration: 0.2, stagger: { each: 0.05, from: 'center' }, clearProps: 'all' }, 0.7);
     }
 
     /* Captions. */
@@ -407,57 +427,183 @@ function buildLayer(
     }
 
     if (hadFilters) addFiltersFlip(tl, 'on', 'off', 0.15, false);
-    tl.to(dotsWrap, { autoAlpha: 0, duration: 0.12, ease: 'none' }, 0);
+    tl.to(dotsWrap, { autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0);
     tl.eventCallback('onComplete', revivePackets);
     return tl;
   };
 
-  const makeDot = () => {
+  const dotStart = (x: number, y: number) => ({
+    x,
+    y,
+    autoAlpha: 0,
+    scale: 1,
+    '--drop-mix': '0%',
+    '--trail-scale': 0,
+    '--trail-opacity': 0,
+    '--ring-scale': 0,
+    '--ring-opacity': 0,
+  });
+
+  const makeDot = (x: number, y: number) => {
     const dot = document.createElement('i');
     dot.className = 'how-dot';
     dotsWrap.appendChild(dot);
+    gsap.set(dot, dotStart(x, y));
     return dot;
   };
 
   const buildPacketCycle = () => {
     packetCycle?.kill();
+    clearPulseProps();
     dotsWrap.replaceChildren();
-    const { state: nowState } = read();
+    const { state: nowState, filters: nowFilters } = read();
     const barRight = endEdge(resolvedCols, 2);
-    const gateX = endEdge(resolvedCols, 7);
+    const gateX = centerOf(resolvedCols, 7);
     const forkX = startEdge(resolvedCols, 9);
     const botChipEnd = endEdge(resolvedCols, 15);
     const cardEnd = endEdge(resolvedCols, 12);
     const handlersLeft = startEdge(resolvedCols, 17);
+    const webhookDropX = nowFilters === 'on' ? startEdge(resolvedCols, 10) : centerOf(resolvedCols, 10);
     const cycle = gsap.timeline({ repeat: -1, paused: true });
 
-    /* Lane dots run in both states: to the gate, or to the bot's chips. */
-    for (let lane = 0; lane < LANE_YS.length; lane++) {
-      const dot = makeDot();
-      const endX = nowState === 'pc' ? gateX : botChipEnd;
-      const run = gsap.timeline();
-      run.fromTo(dot, { x: barRight, y: LANE_YS[lane], autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15, ease: 'none' });
-      run.to(dot, { x: endX, duration: 1.4, ease: 'none' }, 0.15);
-      run.to(dot, { autoAlpha: 0, duration: 0.15, ease: 'none' }, 1.4);
-      cycle.add(run, lane * 0.4);
-    }
+    const addHorizontal = (run: Timeline, dot: HTMLElement, at: number, duration: number, x: number, ease = 'sine.inOut') => {
+      run.to(dot, { '--trail-scale': 1, '--trail-opacity': 1, duration: 0.1, ease: 'power1.out' }, at);
+      run.to(dot, { x, duration, ease }, at);
+      run.to(dot, { '--trail-scale': 0, '--trail-opacity': 0, duration: 0.1, ease: 'power1.in' }, at + duration - 0.1);
+    };
 
-    /* Branch dots only while Portcullis holds the connection. */
-    if (nowState === 'pc') {
-      for (let branch = 0; branch < BRANCH_YS.length; branch++) {
-        for (let dotIndex = 0; dotIndex < (BRANCH_DOTS[branch] ?? 0); dotIndex++) {
-          const dot = makeDot();
-          const run = gsap.timeline();
-          run.fromTo(dot, { x: gateX, y: OUT_Y, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' });
-          run.to(dot, { x: forkX, duration: 0.12, ease: 'none' }, 0.1);
-          run.to(dot, { y: BRANCH_YS[branch], duration: 0.2, ease: 'power1.inOut' });
-          run.to(dot, { x: cardEnd, duration: 0.55, ease: 'none' });
-          run.to(dot, { x: handlersLeft, duration: 0.3, ease: 'none' });
-          run.to(dot, { autoAlpha: 0, duration: 0.12, ease: 'none' }, 1.15);
-          cycle.add(run, 1.6 + branch * 0.6 + dotIndex * 0.35);
+    const addVertical = (run: Timeline, dot: HTMLElement, at: number, duration: number, y: number, ease = 'sine.inOut') => {
+      run.set(dot, { '--trail-scale': 0, '--trail-opacity': 0 }, at);
+      run.to(dot, { y, duration, ease }, at);
+    };
+
+    const addEndpointPulse = (run: Timeline, element: HTMLElement, at: number) => {
+      const clearPulse = () => element.style.removeProperty('--endpoint-border');
+      const pulse = gsap.fromTo(
+        element,
+        { '--endpoint-border': '0%' },
+        { '--endpoint-border': '50%', duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1, immediateRender: false },
+      );
+      pulse.eventCallback('onComplete', clearPulse);
+      pulse.eventCallback('onInterrupt', clearPulse);
+      run.add(pulse, at);
+    };
+
+    const addFilterPulse = (run: Timeline, element: HTMLElement, at: number, pulseScale: boolean) => {
+      const clearPulse = () => {
+        element.style.removeProperty('--filter-border');
+        if (pulseScale) gsap.set(element, { clearProps: 'scale' });
+      };
+      const pulse = gsap.timeline();
+      pulse.fromTo(
+        element,
+        { '--filter-border': '35%', ...(pulseScale ? { scale: 1 } : {}) },
+        { '--filter-border': '100%', ...(pulseScale ? { scale: 1.06 } : {}), duration: 0.12, ease: 'power2.out', immediateRender: false },
+      );
+      pulse.to(
+        element,
+        { '--filter-border': '35%', ...(pulseScale ? { scale: 1 } : {}) },
+        { duration: 0.12, ease: 'power2.in' },
+      );
+      pulse.eventCallback('onComplete', clearPulse);
+      pulse.eventCallback('onInterrupt', clearPulse);
+      run.add(pulse, at);
+    };
+
+    const addDrop = (run: Timeline, dot: HTMLElement, filter: HTMLElement, at: number, pulseScale: boolean) => {
+      run.set(dot, { '--trail-scale': 0, '--trail-opacity': 0 }, at);
+      run.to(dot, { '--drop-mix': '100%', scale: 0, y: '+=2', duration: 0.22, ease: 'power2.inOut' }, at);
+      run.to(dot, { autoAlpha: 0, duration: 0.08, ease: 'power1.in' }, at + 0.22);
+      run.fromTo(
+        dot,
+        { '--ring-scale': 0.4, '--ring-opacity': 0 },
+        { '--ring-scale': 1.6, '--ring-opacity': 0.55, duration: 0.12, ease: 'power2.out', immediateRender: false },
+        at,
+      );
+      run.to(dot, { '--ring-scale': 2.2, '--ring-opacity': 0, duration: 0.16, ease: 'power1.in' }, at + 0.12);
+      run.set(
+        dot,
+        { autoAlpha: 0, scale: 1, '--drop-mix': '0%', '--ring-scale': 0, '--ring-opacity': 0 },
+        at + 0.3,
+      );
+      addFilterPulse(run, filter, at, pulseScale);
+    };
+
+    const eventCount = nowState === 'pc' ? EVENT_FATES.length : LANE_YS.length;
+    for (let eventIndex = 0; eventIndex < eventCount; eventIndex++) {
+      const fate = EVENT_FATES[eventIndex];
+      if (nowState === 'pc' && !fate) continue;
+      const lane = eventIndex % LANE_YS.length;
+      const laneY = LANE_YS[lane] ?? OUT_Y;
+      const dot = makeDot(barRight, laneY);
+      const run = gsap.timeline();
+      const shardRight = endEdge(resolvedCols, nowState === 'pc' ? 5 : 15);
+      const endX = nowState === 'pc' ? gateX : botChipEnd;
+      const horizontalDuration = 1.4;
+      const approachDuration = horizontalDuration * Math.min(1, Math.max(0, (shardRight - barRight) / Math.max(1, endX - barRight)));
+      const shardDeparture = 0.15 + approachDuration;
+      let webhookDot: HTMLElement | null = null;
+
+      run.set(dot, { ...dotStart(barRight, laneY), immediateRender: true }, 0);
+      if (nowState === 'pc' && fate !== 'gate-drop') {
+        webhookDot = makeDot(forkX, OUT_Y);
+        run.set(webhookDot, { ...dotStart(forkX, OUT_Y), immediateRender: true }, 0);
+      }
+
+      run.to(dot, { autoAlpha: 1, duration: 0.15, ease: 'power1.out' }, 0);
+      addHorizontal(run, dot, 0.15, approachDuration, shardRight);
+      addEndpointPulse(run, shards[lane]!, shardDeparture);
+
+      if (nowState === 'bot') {
+        run.to(dot, { autoAlpha: 0, duration: 0.15, ease: 'power1.in' }, shardDeparture);
+        run.set(dot, { autoAlpha: 0 }, shardDeparture + 0.15);
+      } else {
+        addHorizontal(run, dot, shardDeparture, horizontalDuration - approachDuration, gateX, 'power3.inOut');
+        const gateArrival = 0.15 + horizontalDuration + 0.2;
+        addVertical(run, dot, 0.15 + horizontalDuration, 0.2, OUT_Y, 'power2.inOut');
+
+        if (fate === 'gate-drop') {
+          addDrop(run, dot, gateNode, gateArrival, true);
+        } else {
+          const forkArrival = gateArrival + 0.16;
+          addHorizontal(run, dot, gateArrival, 0.16, forkX);
+          addVertical(run, dot, forkArrival, 0.18, BRANCH_YS[0] ?? OUT_Y);
+
+          const jetstreamCardArrival = forkArrival + 0.18 + 0.42;
+          addHorizontal(run, dot, forkArrival + 0.18, 0.42, cardEnd);
+          addEndpointPulse(run, cards[0]!, jetstreamCardArrival);
+          const jetstreamHandlersArrival = jetstreamCardArrival + 0.24;
+          addHorizontal(run, dot, jetstreamCardArrival, 0.24, handlersLeft);
+          addEndpointPulse(run, handlersPc[0]!, jetstreamHandlersArrival);
+          run.to(dot, { autoAlpha: 0, duration: 0.1, ease: 'power1.in' }, jetstreamHandlersArrival);
+          run.set(dot, { autoAlpha: 0 }, jetstreamHandlersArrival + 0.1);
+
+          if (webhookDot) {
+            run.set(webhookDot, { x: forkX, y: OUT_Y }, forkArrival);
+            run.to(webhookDot, { autoAlpha: 1, duration: 0.08, ease: 'power1.out' }, forkArrival);
+            addVertical(run, webhookDot, forkArrival, 0.18, BRANCH_YS[1] ?? OUT_Y);
+
+            const webhookFilterArrival = forkArrival + 0.18 + 0.3;
+            addHorizontal(run, webhookDot, forkArrival + 0.18, 0.3, webhookDropX);
+            if (fate === 'webhook-drop') {
+              addDrop(run, webhookDot, nowFilters === 'on' ? webhookPanel : webhookTick, webhookFilterArrival, nowFilters !== 'on');
+            } else {
+              const webhookCardArrival = webhookFilterArrival + 0.2;
+              addHorizontal(run, webhookDot, webhookFilterArrival, 0.2, cardEnd);
+              addEndpointPulse(run, cards[1]!, webhookCardArrival);
+              const webhookHandlersArrival = webhookCardArrival + 0.24;
+              addHorizontal(run, webhookDot, webhookCardArrival, 0.24, handlersLeft);
+              addEndpointPulse(run, handlersPc[1]!, webhookHandlersArrival);
+              run.to(webhookDot, { autoAlpha: 0, duration: 0.1, ease: 'power1.in' }, webhookHandlersArrival);
+              run.set(webhookDot, { autoAlpha: 0 }, webhookHandlersArrival + 0.1);
+            }
+          }
         }
       }
+
+      cycle.add(run, eventIndex * 0.4);
     }
+
     packetCycle = cycle;
     syncPacketPlay();
   };
@@ -468,13 +614,15 @@ function buildLayer(
 
   const revivePackets = () => {
     resolveWidths();
+    gsap.set(dotsWrap, { autoAlpha: 0 });
     buildPacketCycle();
     wrapTween?.kill();
-    wrapTween = gsap.fromTo(dotsWrap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none' });
+    wrapTween = gsap.fromTo(dotsWrap, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'power2.out' });
   };
 
   const switchState = (next: State, hadFilters: boolean) => {
     master?.kill();
+    packetCycle?.kill();
     wrapTween?.kill();
     resetInline();
     master = buildStateMaster(next, hadFilters);
@@ -482,11 +630,12 @@ function buildLayer(
 
   const switchFilters = (next: Filters) => {
     master?.kill();
+    packetCycle?.kill();
     wrapTween?.kill();
     resetInline();
     const tl = gsap.timeline();
     addFiltersFlip(tl, next === 'on' ? 'off' : 'on', next, 0, next === 'off');
-    tl.to(dotsWrap, { autoAlpha: 0, duration: 0.12, ease: 'none' }, 0);
+    tl.to(dotsWrap, { autoAlpha: 0, duration: 0.12, ease: 'power2.in' }, 0);
     tl.eventCallback('onComplete', revivePackets);
     master = tl;
   };
@@ -527,6 +676,7 @@ function buildLayer(
       wrapTween?.kill();
       dotsWrap.replaceChildren();
       gsap.set([...animated, dotsWrap], { clearProps: 'all' });
+      clearPulseProps();
       gsap.set(stage, { clearProps: 'gridTemplateColumns,gridTemplateRows' });
       io.disconnect();
       ro.disconnect();
