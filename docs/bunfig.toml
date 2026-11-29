@@ -1,0 +1,5 @@
+[run]
+bun = true
+
+[install.security]
+scanner = "@socketsecurity/bun-security-scanner"
