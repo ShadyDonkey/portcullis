@@ -36,7 +36,7 @@ Exactly one of these two keys must be set. Setting both fails startup.
 | Key | Default | Required | Notes |
 | --- | --- | --- | --- |
 | `shard_count_override` | none | one of the two | Pins a fixed count instead of Discord's recommendation. Warns when below it. |
-| `reshard_check_interval` | none | one of the two | Follows Discord's recommended shard count, fetched at startup. Go duration, above zero. |
+| `reshard_check_interval` | none | one of the two | Follows Discord's recommended shard count, fetched at startup. Currently only selects that mode; periodic re-checking and live resharding are not implemented yet. Go duration, above zero. |
 
 ## `[portcullis]`
 

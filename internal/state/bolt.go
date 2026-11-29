@@ -39,6 +39,7 @@ var (
 type Bolt struct {
 	db          *bbolt.DB
 	logger      *slog.Logger
+	flushMu     sync.Mutex
 	mu          sync.Mutex
 	sessions    map[int]gateway.Session
 	global      *Global
@@ -426,6 +427,9 @@ type sessionWrite struct {
 }
 
 func (b *Bolt) flush() error {
+	b.flushMu.Lock()
+	defer b.flushMu.Unlock()
+
 	b.mu.Lock()
 
 	if len(b.dirty) == 0 && !b.dirtyGlobal {

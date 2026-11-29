@@ -35,6 +35,7 @@ Portcullis also exits non-zero on purpose when it cannot keep going, so your res
 
 ## Sharding
 
-The shard count follows Discord's recommendation, fetched at startup; `reshard_check_interval` selects this. Pin a
-fixed number instead with `shard_count_override`. Identifies are paced by the concurrency Discord reports, which is
-why a big bot comes up gradually. Both keys sit in [Configuration](/docs/configuration).
+The shard count follows Discord's recommendation, fetched at startup; `reshard_check_interval` currently only
+selects this mode. Periodic re-checking and live resharding are not implemented yet. Pin a fixed number instead with
+`shard_count_override`. Identifies are paced by the concurrency Discord reports, which is why a big bot comes up
+gradually. Both keys sit in [Configuration](/docs/configuration).

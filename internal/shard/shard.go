@@ -50,6 +50,7 @@ type Shard struct {
 	sessionStore    gateway.SessionStore
 	session         *gateway.Session
 	filter          gateway.EventFilter
+	releaseIdentify func(bool)
 }
 
 type ShardConfig struct {
@@ -87,10 +88,18 @@ func NewShard(ctx context.Context, config ShardConfig) (*Shard, error) {
 		)
 	}
 
+	var releaseIdentify func(bool)
+
 	if session == nil && config.IdentifyLimiter != nil {
-		if err = config.IdentifyLimiter.Wait(ctx, config.ID); err != nil {
+		releaseIdentify, err = config.IdentifyLimiter.Acquire(ctx, config.ID)
+		if err != nil {
 			return nil, fmt.Errorf("failed to wait for identification slot: %w", err)
 		}
+		defer func() {
+			if releaseIdentify != nil {
+				releaseIdentify(false)
+			}
+		}()
 	}
 
 	dialURL, err = gateway.BuildURL(dialURL)
@@ -104,17 +113,18 @@ func NewShard(ctx context.Context, config ShardConfig) (*Shard, error) {
 	}
 
 	shard := &Shard{
-		id:           config.ID,
-		conn:         conn,
-		control:      make(chan controlMessage, controlChanSize),
-		lastSequence: atomic.Int64{},
-		session:      session,
-		token:        config.Token,
-		intents:      config.Intents,
-		numShards:    config.NumShards,
-		publisher:    config.Publisher,
-		sessionStore: config.SessionStore,
-		filter:       config.Filter,
+		id:              config.ID,
+		conn:            conn,
+		control:         make(chan controlMessage, controlChanSize),
+		lastSequence:    atomic.Int64{},
+		session:         session,
+		token:           config.Token,
+		intents:         config.Intents,
+		numShards:       config.NumShards,
+		publisher:       config.Publisher,
+		sessionStore:    config.SessionStore,
+		filter:          config.Filter,
+		releaseIdentify: releaseIdentify,
 	}
 
 	shard.lastSequence.Store(lastSequence)
@@ -125,16 +135,29 @@ func NewShard(ctx context.Context, config ShardConfig) (*Shard, error) {
 		shard.resumable.Store(true)
 	}
 
+	// The identify slot belongs to the shard now; the deferred release above
+	// covers only NewShard's error paths.
+	releaseIdentify = nil
+
 	return shard, nil
 }
 
 func (s *Shard) Close() error {
+	if s.releaseIdentify != nil {
+		s.releaseIdentify(false)
+	}
+
 	return s.conn.Close()
 }
 
 func (s *Shard) Start(ctx context.Context) error {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	defer func() {
+		if s.releaseIdentify != nil {
+			s.releaseIdentify(false)
+		}
+	}()
 	defer func() {
 		s.connected.Store(false)
 		s.stateSince.Store(time.Now().UnixNano())
@@ -207,6 +230,9 @@ func (s *Shard) handleControl(ctx, runCtx context.Context, m controlMessage, st 
 			} else {
 				if err := s.identify(ctx); err != nil {
 					return fmt.Errorf("failed to identify session: %w", err)
+				}
+				if s.releaseIdentify != nil {
+					s.releaseIdentify(true)
 				}
 			}
 

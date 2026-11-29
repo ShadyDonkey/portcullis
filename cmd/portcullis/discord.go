@@ -44,6 +44,9 @@ func newDiscordClient(token string) *http.Client {
 
 	return &http.Client{
 		Timeout: 15 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
 		Transport: Transport{
 			RoundTripper: http.DefaultTransport,
 			Headers: http.Header{

@@ -16,6 +16,7 @@ Every request carries `Content-Type: application/json`, `User-Agent: portcullis/
 - A refused connection or a DNS failure retries with a backoff from 250 ms up to 5 s, up to `max_retries`.
 - Everything else drops on the spot: other statuses, or a request that times out mid-flight. 5 seconds per request, 3
   to connect. Dropped events log with the first 512 bytes of the body.
+- Redirects are never followed: a 3xx drops like any other status.
 
 <Callout type="warn">
 Nothing re-delivers a dropped event. Answer 429 when you want an event re-sent.

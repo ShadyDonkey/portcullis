@@ -71,9 +71,17 @@ func newBridge(_ context.Context, c bridge.Config, env bridge.Env) (bridge.Bridg
 
 	ctx, cancel := context.WithCancel(context.Background())
 
+	client := &http.Client{
+		Transport: transport,
+		Timeout:   requestTimeout,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
+
 	b := &Bridge{
 		name:          env.Name,
-		client:        &http.Client{Transport: transport, Timeout: requestTimeout},
+		client:        client,
 		eventInPath:   cfg.EventInPath,
 		fireAndForget: cfg.FireAndForget,
 		maxRetries:    cfg.MaxRetries,
@@ -219,8 +227,7 @@ func (b *Bridge) deliver(e *bridge.Event) {
 
 		default:
 			b.drop(
-				metrics.DropAckError, "bad_status",
-				fmt.Errorf("receiver answered %d: %s", status, snippet), e,
+				metrics.DropAckError, "bad_status", badStatusError(resp, snippet), e,
 			)
 			return
 		}
@@ -259,6 +266,18 @@ func readSnippet(resp *http.Response) string {
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, drainLimit))
 
 	return strings.TrimSpace(string(buf))
+}
+
+// badStatusError describes a rejected response; a 3xx also names where it pointed.
+func badStatusError(resp *http.Response, snippet string) error {
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		return fmt.Errorf(
+			"receiver answered %d: %s (location: %q)",
+			resp.StatusCode, snippet, resp.Header.Get("Location"),
+		)
+	}
+
+	return fmt.Errorf("receiver answered %d: %s", resp.StatusCode, snippet)
 }
 
 func parseRetryAfter(v string) time.Duration {

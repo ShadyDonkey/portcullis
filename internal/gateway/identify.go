@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"sync"
 	"time"
 )
 
@@ -34,15 +35,18 @@ func NewIdentifyLimiter(maxConcurrency int) *IdentifyLimiter {
 	return limiter
 }
 
-func (l *IdentifyLimiter) Wait(ctx context.Context, shardID int) error {
+// Acquire waits for a free identify slot for shardID and returns a release
+// function. The slot stays held until release is called: release(true) once
+// the IDENTIFY has been sent, release(false) to free the slot without
+// counting an identify. Release is safe to call more than once.
+func (l *IdentifyLimiter) Acquire(ctx context.Context, shardID int) (func(bool), error) {
 	b := l.buckets[shardID%len(l.buckets)]
 
 	select {
 	case b.sem <- struct{}{}:
 	case <-ctx.Done():
-		return ctx.Err()
+		return nil, ctx.Err()
 	}
-	defer func() { <-b.sem }()
 
 	if wait := l.interval - time.Since(b.last); wait > 0 {
 		timer := time.NewTimer(wait)
@@ -51,10 +55,23 @@ func (l *IdentifyLimiter) Wait(ctx context.Context, shardID int) error {
 		select {
 		case <-timer.C:
 		case <-ctx.Done():
-			return ctx.Err()
+			<-b.sem
+			return nil, ctx.Err()
 		}
 	}
 
-	b.last = time.Now()
-	return nil
+	var releaseOnce sync.Once
+
+	release := func(sent bool) {
+		releaseOnce.Do(
+			func() {
+				if sent {
+					b.last = time.Now()
+				}
+				<-b.sem
+			},
+		)
+	}
+
+	return release, nil
 }

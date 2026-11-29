@@ -33,12 +33,10 @@ export default defineConfig({
       components: './src/components/mdx.tsx',
       includeProcessedMarkdown: true,
       rehypeCodeOptions: {
-        /* Fumadocs types `themes` as builtin theme names; shiki accepts any
-           registration, so this is the one place a cast is needed. */
-        themes: /** @type {{ light: import('shiki').BuiltinTheme; dark: import('shiki').BuiltinTheme }} */ ({
+        themes: {
           light: syntaxTheme,
           dark: syntaxTheme,
-        }),
+        },
         defaultColor: false,
         addLanguageClass: true,
       },

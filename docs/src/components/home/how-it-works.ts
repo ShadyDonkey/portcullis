@@ -29,13 +29,16 @@ export const tracks = (values: readonly Track[]): string =>
     .map((track) => (typeof track === 'number' ? `${track}px` : `minmax(${track.min}px, 1fr)`))
     .join(' ');
 
-/* Left edge, right edge, and center of a 1-based grid track. */
+/* Left edge, right edge, and center of a 1-based grid track; an out-of-range
+   track reads as width 0. */
 const startEdge = (values: readonly number[], track: number): number =>
   values.slice(0, track - 1).reduce((sum, px) => sum + px, 0);
+const trackWidth = (values: readonly number[], track: number): number =>
+  values[track - 1] ?? 0;
 const endEdge = (values: readonly number[], track: number): number =>
-  startEdge(values, track) + values[track - 1];
+  startEdge(values, track) + trackWidth(values, track);
 const centerOf = (values: readonly number[], track: number): number =>
-  startEdge(values, track) + values[track - 1] / 2;
+  startEdge(values, track) + trackWidth(values, track) / 2;
 
 /* Track widths before the first computed resolve: the flexible minimums. */
 const minimumWidths = (values: readonly Track[]): number[] =>
@@ -442,7 +445,7 @@ function buildLayer(
     /* Branch dots only while Portcullis holds the connection. */
     if (nowState === 'pc') {
       for (let branch = 0; branch < BRANCH_YS.length; branch++) {
-        for (let dotIndex = 0; dotIndex < BRANCH_DOTS[branch]; dotIndex++) {
+        for (let dotIndex = 0; dotIndex < (BRANCH_DOTS[branch] ?? 0); dotIndex++) {
           const dot = makeDot();
           const run = gsap.timeline();
           run.fromTo(dot, { x: gateX, y: OUT_Y, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1, ease: 'none' });
