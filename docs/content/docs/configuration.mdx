@@ -1,0 +1,101 @@
+---
+title: Configuration
+description: Every global key, its default, and what breaks when it is wrong.
+---
+
+Portcullis loads `data/config.toml`, nothing else. The path cannot be overridden, and a missing file or an unknown key
+is a startup error. Values expand `${VAR}` and secrets redact themselves in logs.
+
+```toml title="config.toml"
+[discord]
+token = "${DISCORD_TOKEN}"
+intents = ["GUILDS", "GUILD_MESSAGES", "MESSAGE_CONTENT"]
+
+[discord.sharding]
+shard_count_override = 1
+
+[portcullis]
+publish = ["MESSAGE_CREATE", "MESSAGE_DELETE"]
+```
+
+Bridge keys live on the bridge pages: [JetStream](/docs/bridges/jetstream), [Webhook](/docs/bridges/webhook). Every
+key below applies to every setup.
+
+## `[discord]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `token` | none | yes | Bot token. Expands `${VAR}`, redacted in logs. |
+| `intents` | none | yes | At least one intent. Unknown names fail startup. |
+| `api_base_url` | `https://discord.com/api` | no | Routes the `/gateway/bot` lookup through another URL. |
+
+## `[discord.sharding]`
+
+Exactly one of these two keys must be set. Setting both fails startup.
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `shard_count_override` | none | one of the two | Pins a fixed count instead of Discord's recommendation. Warns when below it. |
+| `reshard_check_interval` | none | one of the two | Follows Discord's recommended shard count, fetched at startup. Currently only selects that mode; periodic re-checking and live resharding are not implemented yet. Go duration, above zero. |
+
+## `[portcullis]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `publish` | none | yes | Exact event type names. `"*"` alone publishes everything. |
+| `state_path` | `data/state.db` | no | Where sessions and global state live. |
+
+## `[http]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | no | Serves `/healthz` and `/readyz`; `/stats` needs `[http.stats]`. |
+| `listen` | `:3333` | no | Address to listen on. Not empty when enabled. |
+
+## `[http.auth]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `true` | no | `false` disables auth for every route. |
+| `header` | `X-API-Key` | no | Header carrying the key. Letters, numbers, dashes, underscores. |
+| `key` | generated | when a route is protected | Expands `${VAR}`. With no key, one is generated, saved hashed, and printed once at startup. |
+
+## `[http.zroutes]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `disable_auth` | `false` | no | Serves `/healthz` and `/readyz` without the header. Needs `http.auth.enabled = true`. |
+
+## `[http.stats]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | no | Registers `/stats`. |
+| `disable_auth` | `false` | no | Serves `/stats` without the header. Needs `http.stats.enabled` and `http.auth.enabled = true`. |
+
+## `[observability]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `otel_enabled` | `false` | no | Exports metrics and logs over OTLP. Endpoints come from `OTEL_*`. |
+| `sentry_enabled` | `false` | no | Starts Sentry. Requires `SENTRY_DSN`. |
+
+## `[log]`
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `level` | `info` | no | `debug`, `info`, `warn`, `error`. |
+| `format` | `json` | no | `json` or `text`. Anything else fails startup. |
+
+## Value syntax
+
+`${VAR}` pulls from the environment in any value. Missing variables fail startup naming the key. A literal `$` is
+written `$$`. Durations use Go syntax (`24h`, `500ms`). Byte sizes use human syntax (`256MB`, `1GB`, `512MiB`).
+
+## Startup errors worth knowing
+
+- Unknown keys fail startup naming the key.
+- At least one bridge must have `enabled = true`.
+- Exactly one sharding key; both set or neither set fails startup.
+- Sentry without `SENTRY_DSN` fails startup.
+- The HTTP server with an empty `listen` fails startup.

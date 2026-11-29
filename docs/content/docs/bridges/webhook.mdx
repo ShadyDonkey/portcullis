@@ -1,0 +1,50 @@
+---
+title: Webhook
+description: One POST per event, retried on 429 and dead connections.
+---
+
+Portcullis POSTs each event to your URL with the body unchanged from Discord. The URL is `url`, or `url/EVENT_NAME`
+with `event_in_path = true`, percent-escaped with the query string kept.
+
+Every request carries `Content-Type: application/json`, `User-Agent: portcullis/<version>`, `Discord-Event`,
+`Discord-Shard`, and `Discord-Sequence`. With `auth.key` set, the configured header carries the key.
+
+## One delivery
+
+- Any 2xx and Portcullis moves on. The body is ignored, up to 64 KiB drains first.
+- A 429 gets retried. `Retry-After` in seconds or HTTP-date form, capped at 30 seconds, up to `max_retries`.
+- A refused connection or a DNS failure retries with a backoff from 250 ms up to 5 s, up to `max_retries`.
+- Everything else drops on the spot: other statuses, or a request that times out mid-flight. 5 seconds per request, 3
+  to connect. Dropped events log with the first 512 bytes of the body.
+- Redirects are never followed: a 3xx drops like any other status.
+
+<Callout type="warn">
+Nothing re-delivers a dropped event. Answer 429 when you want an event re-sent.
+</Callout>
+
+`fire_and_forget = true` skips all of it: the POST goes out and nothing is checked, logged, or counted.
+
+## Config
+
+```toml title="config.toml"
+[bridges.webhook]
+enabled = true
+url = "${WEBHOOK_URL}"
+# event_in_path = false
+# fire_and_forget = false
+# max_retries = 3
+
+[bridges.webhook.auth]
+# key = "${WEBHOOK_KEY}"
+# header = "X-API-Key"
+```
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | yes | At least one bridge must be enabled. |
+| `url` | none | yes | `http` or `https` URL with a host. Expands `${VAR}`. |
+| `event_in_path` | `false` | no | `true` posts to `url/EVENT_NAME` instead of `url`. |
+| `fire_and_forget` | `false` | no | `true` ignores the response entirely. |
+| `max_retries` | `3` | no | Retries per event. 0 to 10. |
+| `auth.key` | none | no | No key disables auth. |
+| `auth.header` | `X-API-Key` | no | Letters, numbers, dashes, underscores. |

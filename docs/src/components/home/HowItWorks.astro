@@ -1,0 +1,191 @@
+---
+import { I } from '@/components/icons';
+import {
+  ArrowsSplitIcon,
+  CastleTurretIcon,
+  ChatIcon,
+  DiscordLogoIcon,
+  FunnelIcon,
+  PlugsConnectedIcon,
+} from '@phosphor-icons/react/dist/ssr';
+import { COLS_COMPACT, COLS_EXPANDED, ROWS_COMPACT, ROWS_EXPANDED, tracks } from './how-it-works';
+
+/* Grid tracks come from the constants module; the stage reads them as
+   custom properties and home.css maps them onto the grid. */
+const stageVars = [
+  `--how-cols-off: ${tracks(COLS_COMPACT)}`,
+  `--how-cols-on: ${tracks(COLS_EXPANDED)}`,
+  `--how-rows-off: ${tracks(ROWS_COMPACT)}`,
+  `--how-rows-on: ${tracks(ROWS_EXPANDED)}`,
+].join('; ');
+
+const SHARD_LANES = [0, 1, 2, 3];
+
+/* Branch filter values are illustrative and the pattern syntax is not
+   final. Only Webhook has a per-bridge filter today; JetStream receives
+   everything that passes the global publish list. */
+const BRANCHES = [
+  { name: 'JetStream', icon: ArrowsSplitIcon, filter: null },
+  { name: 'Webhook', icon: PlugsConnectedIcon, filter: { key: 'only', value: 'GUILD_*' } },
+];
+
+const GLOBAL_ROWS = [{ key: 'publish', value: 'GUILD_CREATE, MESSAGE_CREATE, +5 more' }];
+---
+
+<section class="how border-b border-fd-border py-[88px] max-md:py-16" data-how data-state="pc" data-filters="off" aria-labelledby="how-title">
+  <div class="mx-auto max-w-[1120px] px-7">
+    <h2 id="how-title" class="mb-3 max-w-[22ch] font-display text-[clamp(26px,3vw,34px)] font-bold leading-[1.05] tracking-[-0.03em] text-pc-heading [text-wrap:balance]">Deploys stop touching Discord.</h2>
+    <p class="mb-8 max-w-[44ch] text-base text-fd-muted-foreground [text-wrap:pretty]">Flip the switch to see what a restart does. Turn on filters to see what each bridge gets.</p>
+
+    <div class="how-frame">
+      <div class="how-controls">
+        <div class="how-seg" role="group" aria-label="Who holds the Discord connection">
+          <button type="button" class="how-seg-btn" data-seg="bot" aria-pressed="false">Without</button>
+          <button type="button" class="how-seg-btn" data-seg="pc" aria-pressed="true">With Portcullis</button>
+        </div>
+        <button type="button" class="how-switch" role="switch" aria-checked="false" aria-disabled="false" data-switch>
+          <span class="how-switch-track" aria-hidden="true"><span class="how-switch-knob"></span></span>
+          Filters
+        </button>
+      </div>
+
+      <div class="how-frame-body">
+        <div class="how-stage" data-stage style={stageVars} aria-hidden="true">
+          <div class="how-packets" data-packets></div>
+
+          <div class="how-label how-label-discord"><I icon={DiscordLogoIcon} size={16} /><span>Discord</span></div>
+          <div class="how-label how-label-pc"><I icon={CastleTurretIcon} size={16} /><span>Portcullis</span></div>
+          <div class="how-label how-label-bot"><span>Your bot</span></div>
+
+          <div class="how-bar"></div>
+          <div class="how-zone how-zone-ghost how-ghost"></div>
+          <div class="how-zone how-zone-amber" data-only="pc"></div>
+          <div class="how-botzone"></div>
+          <div class="how-gate how-gate-ghost how-ghost"></div>
+          <div class="how-gate how-gate-real" data-only="pc"></div>
+
+          {SHARD_LANES.map((lane) => (
+            <div class="how-line how-lane-bot" data-only="bot" data-lane={lane + 1}></div>
+          ))}
+          {SHARD_LANES.map((lane) => (
+            <div class="how-chip how-handlers-bot" data-only="bot" data-lane={lane + 1}><span>handlers</span></div>
+          ))}
+          {SHARD_LANES.map((lane) => (
+            <div class="how-line how-lane-amber" data-only="pc" data-lane={lane + 1}></div>
+          ))}
+          {SHARD_LANES.map((lane) => (
+            <div class="how-line how-lane-gate" data-only="pc" data-lane={lane + 1}></div>
+          ))}
+          {SHARD_LANES.map((lane) => (
+            <div class="how-chip how-shard" data-lane={lane + 1}><span>shard {lane}</span></div>
+          ))}
+
+          <div class="how-fork" data-only="pc"></div>
+          <div class="how-line how-out" data-only="pc"></div>
+          {BRANCHES.map((_, branch) => (
+            <div class="how-line how-branch" data-only="pc" data-branch={branch}></div>
+          ))}
+          <div class="how-gatenode" data-only="pc"><I icon={FunnelIcon} size={16} /></div>
+          {BRANCHES.map((bridge, branch) =>
+            bridge.filter ? (
+              <div class="how-tick" data-only="pc" data-branch={branch}><I icon={FunnelIcon} size={14} /></div>
+            ) : null
+          )}
+          {BRANCHES.map((bridge, branch) =>
+            bridge.filter ? (
+              <div class="how-panel" data-only="filters" data-branch={branch}>
+                <span class="how-pr"><span class="how-k">{bridge.filter.key}</span><span class="how-v">{bridge.filter.value}</span></span>
+              </div>
+            ) : (
+              <div class="how-nofilter" data-only="filters" data-branch={branch}>all events</div>
+            )
+          )}
+          {BRANCHES.map((bridge, branch) => (
+            <div class="how-card" data-only="pc" data-branch={branch}><I icon={bridge.icon} size={16} /><span>{bridge.name}</span></div>
+          ))}
+          {BRANCHES.map((_, branch) => (
+            <div class="how-line how-bline" data-only="pc" data-branch={branch}></div>
+          ))}
+          {BRANCHES.map((_, branch) => (
+            <div class="how-chip how-handlers" data-only="pc" data-branch={branch}><span>handlers</span></div>
+          ))}
+
+          <div class="how-leader" data-only="filters"></div>
+          <div class="how-global" data-only="filters">
+            <span class="how-global-title">Global filters</span>
+            {GLOBAL_ROWS.map((row) => (
+              <span class="how-pr"><span class="how-k">{row.key}</span><span class="how-v">{row.value}</span></span>
+            ))}
+          </div>
+        </div>
+
+        <div class="how-fallback">
+          <ol class="how-fb" data-only="bot">
+            <li>
+              <span class="how-fb-ic"><I icon={DiscordLogoIcon} size={16} /></span>
+              <span class="how-fb-name">Discord</span>
+              <span class="how-fb-sub">the gateway, 4 shards</span>
+            </li>
+            <li>
+              <span class="how-fb-ic"><I icon={ChatIcon} size={16} /></span>
+              <span class="how-fb-body">
+                <span class="how-fb-name">Your bot</span>
+                <span class="how-fb-sub">holds the connection, every deploy reconnects all four shards</span>
+              </span>
+            </li>
+          </ol>
+          <ol class="how-fb" data-only="pc">
+            <li>
+              <span class="how-fb-ic"><I icon={DiscordLogoIcon} size={16} /></span>
+              <span class="how-fb-name">Discord</span>
+              <span class="how-fb-sub">the gateway, 4 shards</span>
+            </li>
+            <li>
+              <span class="how-fb-ic"><I icon={CastleTurretIcon} size={16} /></span>
+              <span class="how-fb-body">
+                <span class="how-fb-name">Portcullis</span>
+                <span class="how-fb-sub">holds the shards and the connection</span>
+                <span class="how-fb-filters" data-only="filters">
+                  {GLOBAL_ROWS.map((row) => (
+                    <span class="how-pr"><span class="how-k">{row.key}</span><span class="how-v">{row.value}</span></span>
+                  ))}
+                </span>
+              </span>
+            </li>
+            {BRANCHES.map((bridge) => (
+              <li>
+                <span class="how-fb-ic"><I icon={bridge.icon} size={16} /></span>
+                <span class="how-fb-body">
+                  <span class="how-fb-name">{bridge.name}</span>
+                  <span class="how-fb-sub" data-only="filters">{bridge.filter ? `${bridge.filter.key} ${bridge.filter.value}` : 'all events'}</span>
+                </span>
+              </li>
+            ))}
+            <li>
+              <span class="how-fb-ic"><I icon={ChatIcon} size={16} /></span>
+              <span class="how-fb-body">
+                <span class="how-fb-name">Your bot</span>
+                <span class="how-fb-sub">handlers, restart freely</span>
+              </span>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <p class="how-caption">
+        <span data-only="bot">Every deploy reconnects all four shards.</span>
+        <span data-only="pc">Restart your bot freely. The shards stay put.</span>
+      </p>
+    </div>
+
+    <p class="sr-only" data-sr aria-live="polite">
+      With Portcullis. Four shards stay inside Portcullis and feed the JetStream and Webhook bridges. Filters off.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { initHowItWorks, teardownHowItWorks } from './how-it-works';
+  document.addEventListener('astro:page-load', () => void initHowItWorks());
+  document.addEventListener('astro:before-swap', () => teardownHowItWorks());
+</script>

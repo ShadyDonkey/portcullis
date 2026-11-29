@@ -1,0 +1,59 @@
+---
+title: Deploying
+description: One container, one volume, a restart policy, and the exits to expect.
+---
+
+Run one instance per bot token. Two instances sharing a token fight over the same Gateway sessions; two sharing a
+state file get refused by the file lock.
+
+```yaml title="compose.yaml"
+services:
+  portcullis:
+    image: ghcr.io/shadydonkey/portcullis:latest
+    restart: unless-stopped
+    stop_grace_period: 30s
+    user: "1000:1000" # your uid:gid, or chown the data dir to 65532
+    volumes:
+      - ./data:/app/data
+    environment:
+      DISCORD_TOKEN: your-bot-token
+      NATS_URL: nats://nats:4222
+      NATS_USERNAME: your-nats-user
+      NATS_PASSWORD: your-nats-pass
+    depends_on:
+      - nats
+
+  nats:
+    image: nats:2.14-alpine
+    restart: unless-stopped
+    command: ["-js", "--user", "your-nats-user", "--pass", "your-nats-pass"]
+```
+
+The image runs as UID 65532 with the data folder at `/app/data`: config at `/app/data/config.toml`, sessions and
+global state in the same folder. A bind-mounted folder the container cannot write fails at startup, so run as your
+host user or `chown 65532:65532 data`. One `./data` volume holds everything; back it up and restarts with the same
+intents and shard count resume instead of re-identifying.
+
+`ghcr.io/shadydonkey/portcullis` publishes `v<version>` tags plus `latest`, for `linux/amd64` and `linux/arm64`. The
+same releases ship tar.gz binaries for both platforms if you run without Docker. Publish no ports unless you enable
+`[http]`.
+
+`stop_grace_period: 30s` fits the shutdown order: shards stop, the store flushes (2 s), bridges drain (5 s). SIGTERM
+starts it; the default compose timeout can cut a slow drain short.
+
+Size JetStream retention to the longest your bot can be down. Past `max_age` or `max_bytes`, NATS removes unacked
+messages and those events are gone.
+
+## When Portcullis exits
+
+Portcullis quits non-zero when the situation is beyond retrying, logging each one first:
+
+- Startup: a rejected bot token (HTTP 401), or the `/gateway/bot` lookup giving up after 4 attempts.
+- Startup: the identify budget below shards plus 10; it refuses to burn the rest.
+- A shard ends on a fatal close code: invalid token (4004), invalid shard config (4010), too many guilds for the
+  shard count (4011), invalid API version (4012), invalid intents (4013), ungranted intents (4014).
+- A shard flaps: 5 connections in a row, each under 2 minutes.
+- A shard fails 30 dials in a row.
+- The JetStream bridge loses NATS for good after 60 reconnect attempts.
+- A bridge reports a fatal condition of its own.
+- An event-lifetime invariant trips: a bridge bug, not an operator error.

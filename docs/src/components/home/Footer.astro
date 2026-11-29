@@ -1,0 +1,42 @@
+---
+import { Logo } from '@/components/Logo';
+import { I } from '@/components/icons';
+import { ChatCircleIcon, ClockCounterClockwiseIcon, CubeIcon, GearSixIcon, GithubLogoIcon, PlugsConnectedIcon, RocketIcon, ScalesIcon } from '@phosphor-icons/react/dist/ssr';
+import { gitConfig } from '@/lib/shared';
+
+const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
+const issuesUrl = `${repoUrl}/issues`;
+const licenseUrl = `${repoUrl}/blob/main/LICENSE`;
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-fd-background py-8">
+  <div class="mx-auto grid max-w-[1120px] grid-cols-[1.4fr_1fr_1fr] gap-8 px-7 max-md:grid-cols-1">
+    <div>
+      <a class="mb-3 inline-flex items-center gap-2 font-display text-xl font-bold tracking-[-0.02em]" href="/"><Logo size={28} />Portcullis</a>
+      <p class="m-0 max-w-[24em] text-sm text-fd-muted-foreground [text-wrap:pretty]">The iron gate between your bot's business logic and the Discord gateway.</p>
+    </div>
+    <div>
+      <h3 class="mb-[14px] mt-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-fd-muted-foreground">Docs</h3>
+      <ul class="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-2.5 p-0">
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href="/docs"><I icon={RocketIcon} size={16} />Getting started</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href="/docs/configuration"><I icon={GearSixIcon} size={16} />Configuration</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href="/docs/bridges/jetstream"><I icon={PlugsConnectedIcon} size={16} />Bridges</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href="/docs/production/deploying"><I icon={CubeIcon} size={16} />Production</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="mb-[14px] mt-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-fd-muted-foreground">Project</h3>
+      <ul class="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-2.5 p-0">
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href={repoUrl} rel="noreferrer" target="_blank"><I icon={GithubLogoIcon} size={16} />GitHub</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href="/docs/changelog"><I icon={ClockCounterClockwiseIcon} size={16} />Changelog</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href={licenseUrl} rel="noreferrer" target="_blank"><I icon={ScalesIcon} size={16} />License</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[15px] text-fd-muted-foreground hover:text-fd-primary" href={issuesUrl} rel="noreferrer" target="_blank"><I icon={ChatCircleIcon} size={16} />Issues</a></li>
+      </ul>
+    </div>
+    <div class="col-span-full mt-5 flex flex-wrap justify-between gap-5 border-t border-fd-border pt-[22px] text-[13.5px] text-fd-muted-foreground">
+      <span>&copy; {year} Shady Donkey. AGPL-3.0.</span>
+      <span>May your heartbeats always be acked.</span>
+    </div>
+  </div>
+</footer>

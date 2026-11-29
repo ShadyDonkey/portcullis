@@ -1,0 +1,26 @@
+---
+title: Health checks
+description: Routes, the auth header, and what to point an orchestrator at.
+---
+
+Enable `[http]` and Portcullis serves `/healthz` and `/readyz` on `listen` (default `:3333`). `/stats` registers with
+`[http.stats]`.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /healthz` | Alive. 200 whenever the process runs. |
+| `GET /readyz` | Ready. 200 when every shard is running, no bridge is dead, and the process is not shutting down; 503 otherwise. |
+| `GET /stats` | One JSON snapshot: version, uptime, shard statuses, bridge queues. |
+
+With auth on (the default), a protected route needs the header. `/healthz` and `/readyz` opt out with
+`[http.zroutes] disable_auth`, `/stats` with `[http.stats] disable_auth`, and `http.auth.enabled = false` switches
+auth off for everything. The key is compared as a SHA-256 digest, never in plain text. With no key configured, one is
+generated, saved hashed, and printed once at startup; copy it at first boot, it is not shown again.
+
+```bash title="curl"
+curl -H "X-API-Key: $HTTP_AUTH_KEY" http://localhost:3333/healthz
+curl -H "X-API-Key: $HTTP_AUTH_KEY" http://localhost:3333/readyz
+```
+
+Liveness goes at `/healthz`, readiness at `/readyz`. A container failing readiness keeps sessions on disk and resumes
+on return, as long as intents and shard count did not change.

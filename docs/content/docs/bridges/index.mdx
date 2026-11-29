@@ -1,0 +1,21 @@
+---
+title: Overview
+description: What a bridge is, and how to choose between the two.
+---
+
+A bridge is where your bot reads from. Portcullis hands every published event to each enabled bridge, so one copy goes
+to your bot while another system can receive the same events elsewhere. The road to the bridge is one story:
+[How it works](/docs/how-it-works).
+
+Each bridge buffers events in its own queue and delivers on its own schedule.
+
+- JetStream publishes to a NATS stream and your bot pulls and acks. Events wait in the stream while your bot is down,
+  up to the limits you set, and several copies of one consumer split the load. Choose it when your bot is a service
+  that restarts and catches up: [JetStream](/docs/bridges/jetstream).
+- Webhook POSTs each event to an HTTP endpoint you control. Choose it when a plain push is all you need:
+  [Webhook](/docs/bridges/webhook).
+
+Both at once is fine; each gets every published event.
+
+Each bridge configures under its own `[bridges.<name>]` table, starts with `enabled = true`, and rejects unknown keys.
+Every key sits on that bridge's page.

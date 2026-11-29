@@ -1,0 +1,69 @@
+---
+title: JetStream
+description: Publishes each event to a NATS JetStream stream your bot pulls from.
+---
+
+Each event goes out unmodified as the message body, on `<subject_prefix>.<EVENT_TYPE>`: `events.MESSAGE_CREATE`,
+`events.GUILD_CREATE`, and so on. Your bot consumes the stream, acks each event, and that event is gone.
+
+<Flow nodes={[
+  { label: 'Portcullis', sub: 'publishes', hot: true },
+  { label: 'DISCORD_EVENTS', sub: 'JetStream stream' },
+  { label: 'Your bot', sub: 'consume + ack' },
+]} />
+
+## The stream it manages
+
+Startup creates the stream or updates it: the configured name, subjects `<subject_prefix>.*`, work-queue retention,
+file storage, and your `max_age` and `max_bytes` as limits. Portcullis sets the limits; removal under them is the NATS
+server's business.
+
+<Callout type="warn">
+Size retention to the longest your bot can be down. Past `max_age` or `max_bytes`, NATS removes unacked messages and
+those events are gone.
+</Callout>
+
+## When NATS goes away
+
+The NATS client reconnects on its own: 60 tries at least 2 seconds apart, then Portcullis exits so your restart policy
+can react. Publishes are asynchronous: 4,096 unacked publishes pause delivery until the stream catches up, and a
+publish missing its ack after 10 seconds counts as failed and is dropped.
+
+## A working consumer
+
+One durable consumer handles the stream: a filter subject of `events.>` for everything you publish, explicit acks, and
+a name that survives restarts. In the handler, terminate what you will never process: unparsable frames, non-dispatch
+frames, unknown event types. Ack what you handled; a crash before the ack means redelivery.
+
+The repo ships this consumer as [`examples/disgo`](https://github.com/ShadyDonkey/portcullis/tree/main/examples/disgo),
+its own Go module: `DISCORD_TOKEN`, `NATS_URL`, `NATS_USERNAME`, `NATS_PASSWORD`, then `go run .` from its directory.
+Several copies against one durable name split the load: [Scaling your bot](/docs/production/scaling-workers).
+
+## Config
+
+```toml title="config.toml"
+[bridges.jetstream]
+enabled = true
+url = "${NATS_URL}"
+username = "${NATS_USERNAME}"
+password = "${NATS_PASSWORD}"
+# connection_name = "portcullis"
+
+[bridges.jetstream.stream]
+# name = "DISCORD_EVENTS"
+# subject_prefix = "events"
+# max_age = "2h"
+# max_bytes = "256MB"
+```
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `enabled` | `false` | yes | At least one bridge must be enabled. |
+| `url` | none | yes | NATS server URL. Expands `${VAR}`. |
+| `username` | none | yes | NATS user. Expands `${VAR}`. |
+| `password` | none | yes | NATS password. Expands `${VAR}`, redacted in logs. |
+| `connection_name` | `portcullis` | no | Name the NATS client uses. |
+| `stream.name` | `DISCORD_EVENTS` | no | Letters, numbers, underscores. |
+| `stream.subject_prefix` | `events` | no | Letters, numbers, underscores. |
+| `stream.max_age` | `2h` | no | Go duration, above zero. |
+| `stream.max_bytes` | `256MB` | no | Human size, above zero. |

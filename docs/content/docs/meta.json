@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "index",
+    "configuration",
+    "how-it-works",
+    "changelog",
+    "bridges",
+    "production"
+  ]
+}

@@ -1,0 +1,537 @@
+/* Small overrides for what Fumadocs variables and layout props cannot do. */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--pc-bg);
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  background: var(--pc-bg);
+  color: var(--pc-text);
+  font: 16px/1.6 var(--pc-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+::selection {
+  background: rgb(255 167 38 / 0.4);
+}
+
+.fd-docs-container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Homepage header: pin the inner row to the 1120px content column. This
+   touches the home layout only; the docs layout keeps its own value. */
+#nd-home-layout {
+  --fd-layout-width: 1120px;
+}
+
+/* Depends on Fumadocs' header markup: the one .h-14 row inside #nd-nav.
+   Recheck after a Fumadocs upgrade. */
+#nd-nav .h-14 {
+  padding-inline: var(--pc-space-7);
+}
+
+/* Plain header links and the search box carry no Fumadocs ring; controls
+   that have one opt out via their focus-visible:ring class. */
+#nd-nav :is(a, button):focus-visible:not([class*='focus-visible:ring']) {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 2px;
+}
+
+/* Both search boxes are one box: the radius is pinned here so the home
+   header's appended rounded-full cannot win over the trigger's own
+   classes. */
+[data-search-full] {
+  border-radius: var(--pc-radius);
+}
+
+#nd-sidebar {
+  background: var(--pc-bg);
+  border-right: 1px solid var(--pc-border);
+}
+
+/* Fumadocs renders a workspace switcher first in the sidebar. This site has
+   one static sidebar, so hide it. No prop covers this. */
+[data-sidebar-placeholder] > div:first-child:has(button:has(svg.lucide-chevrons-up-down)) {
+  display: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Fallback when the icon set changes. */
+[data-sidebar-placeholder] > div:first-child > button:first-child {
+  display: none;
+}
+
+/* No TOC entries on the page: center the article in the remaining space.
+   :has is the only CSS way to detect the missing aside. */
+.fd-docs-container main:not(:has(aside)) article#nd-page,
+.fd-docs-container [grid-area="main"]:not(:has(aside)) article#nd-page {
+  margin-inline: auto;
+}
+
+/* The docs page is one flat column: no background texture, and the uniform
+   flex gap is closed so each junction carries its own margin. Text blocks
+   share the measure; tables and code stay full width of the column. */
+article#nd-page {
+  width: 100%;
+  max-width: 1024px;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(24px, 4vw, 44px) clamp(20px, 5vw, 64px) 88px;
+  gap: 0;
+}
+
+article#nd-page .prose {
+  max-width: none;
+}
+
+/* Breadcrumbs: muted, amber only on hover. docs.tsx pins the class on the
+   Fumadocs breadcrumb slot. */
+article#nd-page .pc-breadcrumb {
+  margin: 0 0 var(--pc-space-2);
+  color: var(--pc-text-muted);
+}
+
+article#nd-page .pc-breadcrumb a {
+  color: var(--pc-text-muted);
+}
+
+article#nd-page .pc-breadcrumb a:hover {
+  color: var(--pc-accent-strong);
+  opacity: 1;
+}
+
+/* The last crumb is the current folder: drop Fumadocs' primary color, keep
+   the weight for orientation. */
+article#nd-page .pc-breadcrumb :is(a, span):last-child {
+  color: var(--pc-text-muted);
+}
+
+/* Article type scale. */
+article#nd-page h1 {
+  font: 700 clamp(36px, 3vw, 40px)/1.1 var(--pc-display);
+  letter-spacing: -0.02em;
+  color: var(--pc-heading);
+  margin: 0 0 var(--pc-space-2);
+}
+
+/* The lede: same measure as the body, hairline divider under it. */
+article#nd-page h1 + p {
+  font-size: var(--pc-text-lg);
+  line-height: 1.6;
+  color: var(--pc-text-muted);
+  max-width: var(--pc-measure);
+  margin: 0 0 var(--pc-space-6);
+  border-bottom: 1px solid var(--pc-border);
+  padding-bottom: var(--pc-space-5);
+}
+
+article#nd-page h2 {
+  font: 600 var(--pc-text-2xl)/1.25 var(--pc-display);
+  letter-spacing: -0.01em;
+  color: var(--pc-heading);
+  margin: var(--pc-space-11) 0 var(--pc-space-2);
+}
+
+article#nd-page h3 {
+  font: 600 var(--pc-text-xl)/1.35 var(--pc-display);
+  letter-spacing: -0.01em;
+  color: var(--pc-heading);
+  margin: var(--pc-space-6) 0 var(--pc-space-2);
+}
+
+article#nd-page p,
+article#nd-page li {
+  margin: 0 0 var(--pc-space-3);
+  color: var(--pc-text-secondary);
+  max-width: var(--pc-measure);
+  line-height: 1.65;
+  font-size: 15.5px;
+}
+
+article#nd-page ul,
+article#nd-page ol {
+  padding-left: var(--pc-space-5);
+  margin: 0 0 var(--pc-space-3);
+}
+
+article#nd-page li::marker {
+  color: var(--pc-text-muted);
+}
+
+article#nd-page p a,
+article#nd-page li a {
+  color: var(--pc-accent-strong);
+  text-decoration: none;
+}
+
+article#nd-page p a:hover,
+article#nd-page li a:hover {
+  color: var(--pc-accent);
+}
+
+/* The blockquote carries the measure; its inner paragraph must not re-cap. */
+article#nd-page blockquote {
+  margin: var(--pc-space-5) 0;
+  padding: var(--pc-space-2) 0 var(--pc-space-2) var(--pc-space-4);
+  border-left: 2px solid var(--pc-border-strong);
+  color: var(--pc-text-secondary);
+  max-width: var(--pc-measure);
+}
+
+article#nd-page blockquote p {
+  margin: 0;
+  max-width: none;
+}
+
+/* Tables: small muted header row, hairline row dividers, body font. Full
+   width of the column; the wrapper keeps horizontal scroll on phones. */
+article#nd-page table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: none;
+  margin: var(--pc-space-5) 0;
+  font-size: 14px;
+  border: 0;
+}
+
+article#nd-page th {
+  font: 600 12.5px var(--pc-body);
+  color: var(--pc-text-muted);
+  text-align: left;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--pc-border-strong);
+}
+
+article#nd-page td {
+  font-family: var(--pc-body);
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--pc-border);
+  color: var(--pc-text-secondary);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+article#nd-page tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Config tables are the four-column ones (Key, Default, Required, Notes).
+   On narrow screens they squeeze into tall slivers; give the table a floor,
+   keep the first three columns on one line and let only Notes wrap, inside
+   the horizontal scroll wrapper. The two- and three-column tables fit
+   phones as they are, and on desktop the floor is below the natural width. */
+article#nd-page table:has(th:nth-child(4)) {
+  min-width: 560px;
+}
+
+article#nd-page table:has(th:nth-child(4)) td:not(:last-child) {
+  white-space: nowrap;
+}
+
+article#nd-page table:has(th:nth-child(4)) td:last-child {
+  min-width: 220px;
+}
+
+/* Key column: mono, neutral. */
+article#nd-page td:first-child {
+  font: 500 13px var(--pc-mono);
+  color: var(--pc-text);
+  white-space: nowrap;
+}
+
+article#nd-page td code {
+  font-size: 12.5px;
+}
+
+/* Inline code: neutral text on a flat raised chip. */
+article#nd-page :not(pre) > code {
+  font: 13px var(--pc-mono);
+  color: var(--pc-text-secondary);
+  background: var(--pc-bg-raised);
+  padding: 1px 6px;
+  border-radius: var(--pc-radius);
+}
+
+/* Callouts: flat raised surface, hairline border, and a 2px accent bar
+   pinned to the left edge. Per-type colors are remapped onto site tokens:
+   info and success stay neutral (no blue, no green), warning and idea go
+   amber. The inline --callout-color resolves against these. */
+.pc-callout {
+  --color-fd-info: var(--pc-border-strong);
+  --color-fd-success: var(--pc-border-strong);
+  --color-fd-warning: var(--pc-accent);
+  --color-fd-idea: var(--pc-accent);
+  --color-fd-error: var(--pc-ember);
+  position: relative;
+  background: var(--pc-surface);
+  border-color: var(--pc-border);
+  border-radius: var(--pc-radius);
+  padding: var(--pc-space-3);
+  max-width: var(--pc-measure);
+}
+
+/* The bar is Fumadocs' role="none" div; hiding or moving it by role keeps
+   this independent of its classes. */
+.pc-callout > div[role='none'] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 0;
+  background: var(--callout-color);
+}
+
+/* The icon centers on the title's first line (15.5px text at 1.65 makes
+   its center ~13px down), clear of the border. */
+.pc-callout svg {
+  color: var(--pc-text-secondary);
+  margin-top: 5px;
+}
+
+/* The callout carries the measure; inner paragraphs must not re-cap, and
+   the last one must not push the bottom padding out of balance. The title
+   p keeps its own my-0! from Fumadocs. */
+.pc-callout p {
+  margin: 0 0 var(--pc-space-2);
+  max-width: none;
+}
+
+.pc-callout p:last-child {
+  margin-bottom: 0;
+}
+
+/* Code blocks: flat surface, quiet title bar, no inner vertical cap, so
+   long blocks show in full; the viewport keeps horizontal scroll. The
+   first child is the title bar, or the copy chip on untitled blocks. */
+figure.shiki {
+  border-radius: var(--pc-radius);
+}
+
+figure.shiki > div:first-child {
+  background: var(--pc-bg-raised);
+  backdrop-filter: none;
+}
+
+figure.shiki .fd-scroll-container {
+  max-height: none;
+}
+
+/* Untitled blocks float the copy chip over the code area's top right
+   corner; Fumadocs pads their lines 32px, so on narrow screens the first
+   line's last glyph runs under the chip. Reserve the chip's zone. Titled
+   blocks keep the button in the title bar and are unaffected. */
+figure.shiki:not(:has(figcaption)) .line {
+  padding-right: 44px;
+}
+
+/* Copy button: muted at rest, text color on hover and when checked. */
+figure.shiki button {
+  color: var(--pc-text-muted);
+  border-radius: var(--pc-radius);
+}
+
+figure.shiki button:hover {
+  color: var(--pc-text-secondary);
+}
+
+figure.shiki button[data-checked] {
+  color: var(--pc-text-secondary);
+}
+
+/* Prev/next cards: equal boxes on one rhythm; hover raises the border only.
+   docs.tsx pins the class on the Fumadocs footer slot. The scoped resets
+   matter: the article's paragraph rule otherwise gives the card titles a
+   15.5px size, a 1.65 line height and a 12px bottom margin, stretching the
+   title row and dropping the chevron below the title text. */
+.pc-page-footer {
+  margin-top: var(--pc-space-8);
+  max-width: var(--pc-measure);
+}
+
+.pc-page-footer a {
+  gap: var(--pc-space-1);
+  border-color: var(--pc-border);
+  border-radius: var(--pc-radius);
+  text-align: start;
+  transition: border-color var(--pc-duration-fast) var(--pc-ease);
+}
+
+.pc-page-footer a:hover {
+  border-color: var(--pc-border-strong);
+  background: transparent;
+}
+
+.pc-page-footer p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  max-width: none;
+}
+
+.pc-page-footer a > div > p {
+  color: var(--pc-text);
+}
+
+.pc-page-footer a > p {
+  color: var(--pc-text-muted);
+}
+
+/* The next card's title row is flex-row-reverse, and as a flex item it
+   blockifies to the card's full width, packing title and chevron from the
+   right edge. Pack from the left instead so the chevron sits directly
+   after the title. Selecting by the utility class keeps the single-card
+   case (first or last page) working: only the next card's row carries it. */
+.pc-page-footer a > div[class*='flex-row-reverse'] {
+  justify-content: flex-end;
+}
+
+/* Build-time year is set as --pc-year on the layout container. */
+.pc-page-footer::after {
+  content: '© ' var(--pc-year) ' Shady Donkey. AGPL-3.0.';
+  grid-column: 1 / -1;
+  margin-top: var(--pc-space-6);
+  font-size: 13px;
+  color: var(--pc-text-muted);
+}
+
+/* Sidebar and mobile drawer render one shared tree. #nd-sidebar and
+   #nd-sidebar-mobile are Fumadocs' stable ids for the two hosts, so both
+   get the same quiet tree styling. */
+
+/* Folder groups: sentence case, quiet. Folders render as a <button>, except
+   the one folder with an index page, which renders as a link whose chevron
+   toggles the group. Both carry a chevron with data-icon, so that is the
+   hook that styles them identically. */
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(button, a):has(svg[data-icon]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--pc-space-2);
+  font: 600 13.5px var(--pc-body);
+  color: var(--pc-text-muted);
+  margin: var(--pc-space-3) 0 var(--pc-space-1);
+  padding: var(--pc-space-1) var(--pc-space-2);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pc-radius);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(button, a):has(svg[data-icon]):hover {
+  color: var(--pc-text);
+  background: transparent;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-icon] {
+  width: 14px;
+  height: 14px;
+  color: var(--pc-text-muted);
+  flex-shrink: 0;
+}
+
+/* Tree links: quiet rows, amber active on a raised surface. */
+:is(#nd-sidebar, #nd-sidebar-mobile) a {
+  border-radius: var(--pc-radius);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--pc-text-secondary);
+  padding: var(--pc-space-1) var(--pc-space-2);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a:hover {
+  color: var(--pc-text);
+  background: var(--pc-bg-raised);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
+  color: var(--pc-accent-strong);
+  background: var(--pc-bg-raised);
+}
+
+/* Kill Fumadocs' active tick on any sidebar element carrying data-active,
+   and the nested-group guide line. The tick lives on whichever element the
+   layout marks active, so this is scoped by attribute, not tag. Unlayered
+   author CSS beats layered utilities, so no !important is needed. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-active='true']::before,
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-active='true']::after {
+  display: none;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) ul ul {
+  border: 0;
+}
+
+/* Keyboard focus is always amber, never the browser default blue. Plain
+   tree links carry no Fumadocs ring classes, so they need an explicit
+   outline; buttonVariants already handles its own elements. */
+:is(#nd-sidebar, #nd-sidebar-mobile) a:focus-visible {
+  outline: 2px solid var(--pc-accent);
+  outline-offset: 2px;
+}
+
+/* TOC: the active item's text goes quiet; the amber marker alone carries
+   the active state. */
+:is(#nd-toc, [data-toc-popover]) a[data-active='true'] {
+  color: var(--pc-text);
+}
+
+/* Flat mobile chrome: no translucency, blur or shadow on the docs subnav,
+   the TOC popover bar and the collapsed sidebar when hovered. */
+#nd-subnav {
+  backdrop-filter: none;
+}
+
+#nd-subnav[data-transparent='false'] {
+  background: var(--pc-bg);
+}
+
+[data-toc-popover] header {
+  backdrop-filter: none;
+  background: var(--pc-bg);
+  box-shadow: none;
+}
+
+#nd-sidebar[data-hovered='true'] {
+  box-shadow: none;
+}
+
+/* Motion is subtle only: quick hover and focus fades, nothing looping. */
+
+html > body[data-scroll-locked] {
+  margin-right: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

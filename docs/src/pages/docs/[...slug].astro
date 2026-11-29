@@ -1,0 +1,55 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Layout from '@/layouts/Layout.astro';
+import { Docs } from '@/components/docs';
+import { source } from '@/lib/source';
+import { getPageImageUrl } from '@/lib/shared';
+import { findNeighbour } from 'fumadocs-core/page-tree';
+
+export const prerender = true;
+
+export const getStaticPaths = (() => {
+  return source.getPages().map((page) => ({
+    params: { slug: decodeURI(page.slugs.join('/')) || undefined },
+    props: { page },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props;
+const { body: Content, toc } = await page.data.load();
+const pageTreeData = await source.getPageTree();
+const pageTree = await source.serializePageTree(pageTreeData);
+
+const toFooterItem = (item: { name: string; description?: string; url: string } | undefined) =>
+  item === undefined ? undefined : { name: item.name, description: item.description, url: item.url };
+
+const neighbours = findNeighbour(pageTreeData, page.url);
+const footer = {
+  items: {
+    previous: toFooterItem(neighbours.previous),
+    next: toFooterItem(neighbours.next),
+  },
+};
+---
+
+<Layout
+  title={page.data.title}
+  description={page.data.description}
+  image={getPageImageUrl(page)}
+>
+  <Docs
+    client:load
+    transition:persist="docs"
+    pathname={Astro.url.pathname}
+    params={Astro.params}
+    tree={pageTree}
+    title={page.data.title}
+    description={page.data.description}
+    toc={toc}
+    footer={footer}
+  >
+    <Content />
+  </Docs>
+</Layout>
