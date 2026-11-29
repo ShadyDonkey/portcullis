@@ -38,6 +38,7 @@ const footer = {
   title={page.data.title}
   description={page.data.description}
   image={getPageImageUrl(page)}
+  discordEmbed={{ title: page.data.title, description: page.data.description }}
 >
   <Docs
     client:load

@@ -1,19 +1,29 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import { serializeComponentEmbed } from '@/lib/discord';
 import '@/styles/global.css';
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
+  discordEmbed?: { title: string; description?: string };
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, discordEmbed } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\/+$/, '');
 const canonical = new URL(path === '' ? '/' : `${path}/`, Astro.site).toString();
 const isNotFoundPage = path === '/404';
 const absoluteImage = image === undefined ? undefined : new URL(image, Astro.site).toString();
+const discordPayload =
+  discordEmbed && absoluteImage && Astro.site
+    ? serializeComponentEmbed({
+        ...discordEmbed,
+        imageUrl: absoluteImage,
+        site: Astro.site,
+      })
+    : undefined;
 ---
 
 <html lang="en" class="dark" style="color-scheme: dark" transition:animate="none" suppressHydrationWarning>
@@ -35,6 +45,14 @@ const absoluteImage = image === undefined ? undefined : new URL(image, Astro.sit
     {description && <meta name="twitter:description" content={description} />}
     {absoluteImage && <meta name="twitter:card" content="summary_large_image" />}
     {absoluteImage && <meta name="twitter:image" content={absoluteImage} />}
+    {discordPayload && (
+      <script
+        is:inline
+        id="discord:component-embed"
+        type="application/json"
+        set:html={discordPayload}
+      ></script>
+    )}
     <ClientRouter />
   </head>
   <body class="flex flex-col min-h-screen">

@@ -7,12 +7,15 @@ import Features from '@/components/home/Features.astro';
 import Bridges from '@/components/home/Bridges.astro';
 import Closing from '@/components/home/Closing.astro';
 import Footer from '@/components/home/Footer.astro';
+import { heroContent } from '@/components/home/content';
+import { appName, homeImageRoute } from '@/lib/shared';
 ---
 
 <Layout
-  title="Portcullis"
+  title={appName}
   description="Portcullis holds your Discord bot's Gateway connections so you can restart and redeploy without reconnecting. Open source, written in Go."
-  image="/og/docs/image.webp"
+  image={homeImageRoute}
+  discordEmbed={{ title: appName, description: heroContent.subline }}
 >
   <Home client:load pathname={Astro.url.pathname} params={Astro.params}>
     <Hero />

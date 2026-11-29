@@ -1,6 +1,7 @@
 ---
 import Button from '@/components/home/Button.astro';
 import { ArrowRightIcon, BookOpenIcon } from '@phosphor-icons/react/dist/ssr';
+import { heroContent } from '@/components/home/content';
 
 const OPEN_X = 54;
 const OPEN_W = 292;
@@ -102,9 +103,9 @@ const chainLinks = (curve: (typeof CHAIN_CURVES)[number]) =>
   <div class="glow-r" aria-hidden="true"></div>
   <div class="relative z-[1] mx-auto grid max-w-[1120px] grid-cols-[1.05fr_0.95fr] items-center gap-8 px-7 py-[88px] max-md:grid-cols-1 max-md:py-16">
     <div class="hero-copy">
-      <h1 id="hero-title" class="hero-title mb-5 max-w-[12ch] font-display text-[clamp(40px,5vw,60px)] font-bold leading-[1.04] tracking-[-0.03em] text-fd-primary [text-wrap:balance]">Hold the <em class="hero-accent not-italic">gate.</em></h1>
+      <h1 id="hero-title" class="hero-title mb-5 max-w-[12ch] font-display text-[clamp(40px,5vw,60px)] font-bold leading-[1.04] tracking-[-0.03em] text-fd-primary [text-wrap:balance]">{heroContent.lead}<em class="hero-accent not-italic">{heroContent.accent}</em></h1>
       <p class="hero-lede mb-6 text-[17px] leading-[1.55] text-fd-muted-foreground">
-        Restart your bot as often as you like. Portcullis keeps the connection to Discord open the whole time.
+        {heroContent.subline}
       </p>
       <div class="mt-5 flex flex-wrap gap-3" data-hero-actions>
         <Button href="/docs" variant="primary" icon={ArrowRightIcon} iconAfter={true}>Get started</Button>
