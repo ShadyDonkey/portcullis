@@ -21,7 +21,7 @@ func (m *Manager) supervise(ctx context.Context, id int, ms *managedShard) {
 		err = ms.shard.Start(ctx)
 
 		if gatewayClose, ok := errors.AsType[*gateway.CloseError](err); ok {
-			ms.lastCloseCode.Store(int32(gatewayClose.Code))
+			ms.lastCloseCode.Store(int32(gatewayClose.Code)) //nolint:gosec // WebSocket close codes are 16-bit
 			ms.lastCloseAt.Store(time.Now().UnixNano())
 		}
 
@@ -49,7 +49,9 @@ func (m *Manager) supervise(ctx context.Context, id int, ms *managedShard) {
 
 		forceFresh := action == gateway.ExitReidentify
 		if forceFresh {
-			m.discardSession(ctx, id)
+			if err := m.discardSession(id); err != nil {
+				slog.ErrorContext(ctx, "failed to discard session", "shard_id", id, "err", err)
+			}
 		}
 
 		if time.Since(startedAt) >= reconnectStableAfter {
@@ -161,13 +163,8 @@ func waitDelay(ctx context.Context, delay time.Duration) error {
 	}
 }
 
-func (m *Manager) discardSession(ctx context.Context, id int) error {
-	if err := m.config.SessionStore.DeleteSession(id); err != nil {
-		slog.ErrorContext(ctx, "failed to discard session", "shard_id", id, "err", err)
-		return err
-	}
-
-	return nil
+func (m *Manager) discardSession(id int) error {
+	return m.config.SessionStore.DeleteSession(id)
 }
 
 func (m *Manager) idToShardConfig(id int) ShardConfig {

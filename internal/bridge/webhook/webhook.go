@@ -207,6 +207,7 @@ func (b *Bridge) deliver(e *bridge.Event) {
 
 		status := resp.StatusCode
 		snippet := readSnippet(resp)
+		_ = resp.Body.Close()
 		retryAfter := parseRetryAfter(resp.Header.Get("Retry-After"))
 
 		switch {
@@ -260,8 +261,6 @@ func (b *Bridge) drop(reason, kind string, err error, e *bridge.Event) {
 }
 
 func readSnippet(resp *http.Response) string {
-	defer resp.Body.Close()
-
 	buf, _ := io.ReadAll(io.LimitReader(resp.Body, bodySnippet))
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, drainLimit))
 

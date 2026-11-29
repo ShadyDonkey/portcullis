@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"runtime"
@@ -85,12 +84,12 @@ func CheckLatest(ctx context.Context, owner string, repo string, current Info) (
 	if err != nil {
 		return "", false, err
 	}
-	defer func(Body io.ReadCloser) {
-		err = Body.Close()
-		if err != nil {
+
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
 			slog.Error("error closing response body", "error", err)
 		}
-	}(resp.Body)
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return "", false, fmt.Errorf("github api status %d", resp.StatusCode)

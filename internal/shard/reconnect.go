@@ -20,5 +20,5 @@ func (b *backoff) next() time.Duration {
 		b.currentDelay = min(b.currentDelay*2, reconnectMaxDelay)
 	}
 
-	return b.currentDelay/2 + rand.N(b.currentDelay/2)
+	return b.currentDelay/2 + rand.N(b.currentDelay/2) //nolint:gosec // backoff jitter only, not security-sensitive
 }

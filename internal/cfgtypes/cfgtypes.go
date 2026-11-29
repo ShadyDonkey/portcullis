@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"os"
 	"slices"
 	"strings"
@@ -39,12 +40,16 @@ func (b *ByteSize) UnmarshalText(text []byte) error {
 		return err
 	}
 
+	if n > math.MaxInt64 {
+		return fmt.Errorf("byte size %q is too large", text)
+	}
+
 	*b = ByteSize(n)
 	return nil
 }
 
 func (b *ByteSize) String() string {
-	return humanize.Bytes(uint64(*b))
+	return humanize.Bytes(uint64(max(int64(*b), 0)))
 }
 
 type EnvVar struct {
@@ -101,11 +106,11 @@ func (EnvSecret) LogValue() slog.Value {
 }
 
 func (e EnvSecret) Reveal() string {
-	return e.EnvVar.value
+	return e.value
 }
 
 func (e EnvSecret) IsEmpty() bool {
-	return e.EnvVar.value == ""
+	return e.value == ""
 }
 
 var (
@@ -167,7 +172,7 @@ func validEnvName(name string) bool {
 		letter := c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
 		digit := c >= '0' && c <= '9'
 
-		if !letter && !(digit && i > 0) {
+		if !letter && (!digit || i <= 0) {
 			return false
 		}
 	}

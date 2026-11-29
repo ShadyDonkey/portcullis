@@ -8,7 +8,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unsafe"
 
 	"github.com/ShadyDonkey/portcullis/internal/bridge"
 	"github.com/ShadyDonkey/portcullis/internal/metrics"
@@ -45,7 +44,7 @@ type Bridge struct {
 	log          *slog.Logger
 	fatal        func(error)
 	mu           sync.Mutex
-	pending      map[uintptr]pendingEvent
+	pending      map[*byte]pendingEvent
 	pendingBytes atomic.Int64
 	room         chan struct{}
 	stop         chan struct{}
@@ -65,7 +64,7 @@ func newBridge(ctx context.Context, c bridge.Config, env bridge.Env) (bridge.Bri
 		prefix:      cfg.Stream.SubjectPrefix,
 		log:         env.Logger,
 		fatal:       env.Fatal,
-		pending:     make(map[uintptr]pendingEvent),
+		pending:     make(map[*byte]pendingEvent),
 		room:        make(chan struct{}, 1),
 		stop:        make(chan struct{}),
 		ackFailures: bridge.NewFailureLog(env.Logger),
@@ -93,7 +92,7 @@ func newBridge(ctx context.Context, c bridge.Config, env bridge.Env) (bridge.Bri
 	_, err = js.CreateOrUpdateStream(
 		ctx, natsjs.StreamConfig{
 			Name:      cfg.Stream.Name,
-			Subjects:  []string{fmt.Sprintf("%s.*", cfg.Stream.SubjectPrefix)},
+			Subjects:  []string{cfg.Stream.SubjectPrefix + ".*"},
 			Retention: natsjs.WorkQueuePolicy,
 			Storage:   natsjs.FileStorage,
 			MaxBytes:  int64(cfg.Stream.MaxBytes),
@@ -215,7 +214,7 @@ func (b *Bridge) Close(ctx context.Context) error {
 
 	b.mu.Lock()
 	leftover := b.pending
-	b.pending = make(map[uintptr]pendingEvent)
+	b.pending = make(map[*byte]pendingEvent)
 	b.mu.Unlock()
 
 	var leftoverBytes int64
@@ -317,6 +316,7 @@ func (b *Bridge) signalRoom() {
 	}
 }
 
-func frameKey(frame []byte) uintptr {
-	return uintptr(unsafe.Pointer(unsafe.SliceData(frame)))
+func frameKey(frame []byte) *byte {
+	// Callers guarantee len(frame) > 0.
+	return &frame[0]
 }

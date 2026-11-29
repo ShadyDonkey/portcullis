@@ -12,12 +12,12 @@ import (
 
 const defaultDataPath = "data"
 
-var defaultConfigPath = fmt.Sprintf("%s/config.toml", defaultDataPath)
+var defaultConfigPath = defaultDataPath + "/config.toml"
 
 func defaults() *Config {
 	return &Config{
 		Portcullis: PortcullisConfig{
-			StatePath: fmt.Sprintf("%s/state.db", defaultDataPath),
+			StatePath: defaultDataPath + "/state.db",
 		},
 		HTTP: HTTPConfig{
 			Listen: ":3333",

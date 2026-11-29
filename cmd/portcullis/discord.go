@@ -50,7 +50,7 @@ func newDiscordClient(token string) *http.Client {
 		Transport: Transport{
 			RoundTripper: http.DefaultTransport,
 			Headers: http.Header{
-				"Authorization": {fmt.Sprintf("Bot %s", token)},
+				"Authorization": {"Bot " + token},
 				"User-Agent":    {userAgent},
 			},
 		},
@@ -187,7 +187,7 @@ func resolveSharding(
 func checkIdentifyBudget(limit sessionStartLimit, numShards int) error {
 	needed := numShards + identifyBudgetMargin
 	if limit.Remaining < needed {
-		return fmt.Errorf("identify budget nearly exhausted, not starting")
+		return errors.New("identify budget nearly exhausted, not starting")
 	}
 
 	return nil

@@ -36,7 +36,7 @@ type Server struct {
 	srv          *http.Server
 }
 
-func New(cfg Config) (*Server, error) {
+func New(ctx context.Context, cfg Config) (*Server, error) {
 	var zeroDigest [sha256.Size]byte
 	protectedRoutes := cfg.ZRoutesProtected || (cfg.StatsEnabled && cfg.StatsProtected)
 
@@ -44,7 +44,8 @@ func New(cfg Config) (*Server, error) {
 		return nil, errors.New("httpserver: auth is enabled but not key is set")
 	}
 
-	listener, err := net.Listen("tcp", cfg.Addr)
+	var lc net.ListenConfig
+	listener, err := lc.Listen(ctx, "tcp", cfg.Addr)
 
 	if err != nil {
 		return nil, fmt.Errorf("httpserver: failed to listen on %s: %w", cfg.Addr, err)

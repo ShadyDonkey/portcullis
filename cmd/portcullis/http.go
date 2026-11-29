@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"crypto/sha256"
 	"log/slog"
 	"time"
@@ -15,6 +16,7 @@ import (
 )
 
 func startHTTPServer(
+	ctx context.Context,
 	cfg *config.Config,
 	store state.Store,
 	shards *shard.Manager,
@@ -49,6 +51,7 @@ func startHTTPServer(
 	}
 
 	server, err := httpserver.New(
+		ctx,
 		httpserver.Config{
 			Addr:             cfg.HTTP.Listen,
 			Shards:           shards,

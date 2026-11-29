@@ -116,7 +116,7 @@ func openFile(path string, logger *slog.Logger) (*bbolt.DB, error) {
 	moved := fmt.Sprintf("%s.corrupt-%s", path, time.Now().Format("20060102T150405Z"))
 
 	if renameErr := os.Rename(path, moved); renameErr != nil {
-		return nil, fmt.Errorf("open state file %s failed: %w (could not move it aside: %v)", path, err, renameErr)
+		return nil, fmt.Errorf("open state file %s failed: %w (could not move it aside: %w)", path, err, renameErr)
 	}
 
 	logger.Error(
@@ -449,7 +449,7 @@ func (b *Bolt) flush() error {
 			id: id,
 		}
 
-		binary.BigEndian.PutUint32(w.key[:], uint32(id))
+		binary.BigEndian.PutUint32(w.key[:], uint32(id)) //nolint:gosec // id is a shard ID, bounded by the shard count
 
 		if s, ok := b.sessions[id]; ok {
 			data, err := json.Marshal(s)

@@ -51,5 +51,5 @@ func ErrorToExitAction(err error) ExitAction {
 }
 
 func ReidentifyDelay() time.Duration {
-	return time.Second + rand.N(4*time.Second)
+	return time.Second + rand.N(4*time.Second) //nolint:gosec // reconnect jitter only, not security-sensitive
 }

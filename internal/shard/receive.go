@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/json/jsontext"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -133,7 +134,7 @@ func decodeControlData(dec *jsontext.Decoder, r *bytes.Reader, frame []byte, dst
 		}
 
 		if nameTok.Kind() == jsontext.KindEndObject {
-			return fmt.Errorf("control frame has no 'd'")
+			return errors.New("control frame has no 'd'")
 		}
 
 		if nameTok.String() != "d" {

@@ -11,7 +11,6 @@ import (
 )
 
 var (
-	namePattern   = regexp.MustCompile("^[a-zA-Z0-9_]+$")
 	headerPattern = regexp.MustCompile("^[a-zA-Z0-9_-]+$")
 )
 

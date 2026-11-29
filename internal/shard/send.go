@@ -73,7 +73,7 @@ func (s *Shard) resume(ctx context.Context) error {
 
 func (s *Shard) heartbeatTicks(ctx context.Context, intervalMs int) <-chan time.Time {
 	interval := time.Duration(intervalMs) * time.Millisecond
-	firstDelay := time.Duration(rand.Float64() * float64(interval))
+	firstDelay := time.Duration(rand.Float64() * float64(interval)) //nolint:gosec // heartbeat jitter only, not security-sensitive
 	ch := make(chan time.Time)
 
 	go func() {

@@ -199,7 +199,7 @@ func run() (returnErr error) {
 	}
 
 	httpSrv, err := startHTTPServer(
-		cfg, store, shardManager, fanout, numShards, intents, info, gatewayBotAt, startedAt,
+		ctx, cfg, store, shardManager, fanout, numShards, intents, info, gatewayBotAt, startedAt,
 	)
 	if err != nil {
 		return err

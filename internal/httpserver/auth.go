@@ -44,7 +44,7 @@ func HashKey(store state.HTTPStore, key string) ([sha256.Size]byte, error) {
 		return [sha256.Size]byte{}, fmt.Errorf("httpserver: failed to store stored auth digest: %w", err)
 	}
 
-	slog.Info(fmt.Sprintf("HTTP auth key generated, this will only be shown once: %s", newKey))
+	slog.Info("HTTP auth key generated, this will only be shown once: " + newKey)
 
 	return digest, nil
 }
