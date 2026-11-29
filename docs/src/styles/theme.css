@@ -55,12 +55,31 @@
   --pc-accent: #ffa726;
   --pc-accent-strong: #ffc766;
   --pc-ember: #ff6b2c;
-  --pc-syntax-plain: #e8e8e8;
-  --pc-syntax-string: #9adcc8;
-  --pc-syntax-tag: #ff8a4c;
-  --pc-syntax-number: #ffb84d;
+  --pc-syntax-plain: var(--pc-text);
+  --pc-syntax-comment: var(--pc-text-muted);
+  --pc-syntax-string: var(--pc-accent-strong);
+  --pc-syntax-keyword: #e08f73;
+  --pc-syntax-function: #8fb8de;
+  --pc-syntax-key: #b0cc8e;
+  --pc-syntax-constant: #7fc1b8;
   --pc-syntax-punct: #858585;
   --pc-syntax-heading: #f2ede4;
+
+  /* Shiki's css-variables theme (astro.config.mjs) resolves against this
+     mapping. Desaturated, all at least 4.5:1 on the code background
+     (--pc-surface): keywords 6.6, functions 8.0, keys 9.4, constants 8.1,
+     comments 5.2, punctuation 4.5. */
+  --shiki-foreground: var(--pc-syntax-plain);
+  --shiki-background: var(--pc-surface);
+  --shiki-token-comment: var(--pc-syntax-comment);
+  --shiki-token-string: var(--pc-syntax-string);
+  --shiki-token-string-expression: var(--pc-syntax-string);
+  --shiki-token-keyword: var(--pc-syntax-keyword);
+  --shiki-token-constant: var(--pc-syntax-constant);
+  --shiki-token-parameter: var(--pc-syntax-plain);
+  --shiki-token-function: var(--pc-syntax-function);
+  --shiki-token-punctuation: var(--pc-syntax-punct);
+  --shiki-token-link: var(--pc-syntax-function);
   --pc-radius: 2px;
   --pc-space-1: 4px;
   --pc-space-2: 8px;
@@ -73,7 +92,7 @@
   --pc-space-11: 44px;
   --pc-space-12: 48px;
   --pc-space-16: 64px;
-  --pc-measure: 72ch;
+  --pc-measure: 620px;
   --pc-text-xs: 12px;
   --pc-text-sm: 13.5px;
   --pc-text-base: 15.5px;

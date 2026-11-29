@@ -103,7 +103,8 @@ export const GET: APIRoute<InferGetStaticPropsType<typeof getStaticPaths>> = ({ 
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '4.5rem 5rem',
-          backgroundColor: '#0c0a09',
+          // #141414 mirrors --pc-bg from theme.css; the rasterizer cannot resolve CSS vars.
+          backgroundColor: '#141414',
           backgroundImage:
             'radial-gradient(760px 440px at 82% 8%, rgb(255 120 30 / 0.12), transparent 70%)',
         },

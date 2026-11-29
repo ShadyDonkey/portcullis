@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import { Provider, type ProviderProps } from '@/components/provider';
-import { baseOptions } from '@/lib/layout.shared';
+import { baseOptions, docsLinks } from '@/lib/layout.shared';
 
 export interface DocsProps extends ProviderProps {
   tree: SerializedPageTree;
@@ -12,6 +12,7 @@ export interface DocsProps extends ProviderProps {
   description?: string;
   toc: TOCItemType[];
   footer?: {
+    className?: string;
     items: {
       previous?: { name: string; description?: string; url: string };
       next?: { name: string; description?: string; url: string };
@@ -27,15 +28,11 @@ export function Docs({ tree, title, description, toc, footer, children, ...props
     <Provider {...props}>
       <DocsLayout
         {...baseOptions()}
+        links={docsLinks()}
         tabs={false}
         sidebar={{
           collapsible: true,
           defaultOpenLevel: 1,
-          footer: (
-            <p className="px-1 pb-1 text-xs text-fd-muted-foreground">
-              &copy; {year} Shady Donkey. AGPL-3.0.
-            </p>
-          ),
         }}
         containerProps={{
           className: 'fd-docs-container',
@@ -43,7 +40,11 @@ export function Docs({ tree, title, description, toc, footer, children, ...props
         }}
         tree={data.tree}
       >
-        <DocsPage toc={toc} footer={footer}>
+        <DocsPage
+          toc={toc}
+          footer={{ ...footer, className: 'pc-page-footer' }}
+          breadcrumb={{ className: 'pc-breadcrumb' }}
+        >
           <DocsTitle>{title}</DocsTitle>
           <DocsDescription>{description}</DocsDescription>
           {children}

@@ -10,19 +10,19 @@
 type Track = number | { min: number };
 
 /* Columns c3, c6 and c13 flex so the stage fills the content width; the
-   minimums keep the expanded layout at 829px so it fits the stage at the
+   minimums keep the expanded layout at 769px so it fits the stage at the
    1000px fallback breakpoint, 896px after the frame padding. */
 export const COLS_COMPACT: readonly Track[] = [
   36, 10, { min: 72 }, 20, 72, { min: 72 }, 2, 27, 14, 32, 0, 116, { min: 32 }, 10, 72, 10, 80, 16,
 ];
 export const COLS_EXPANDED: readonly Track[] = [
-  36, 10, { min: 72 }, 20, 72, { min: 72 }, 2, 27, 14, 200, 36, 116, { min: 42 }, 16, 0, 0, 80, 14,
+  36, 10, { min: 72 }, 20, 72, { min: 72 }, 2, 27, 14, 140, 36, 116, { min: 42 }, 16, 0, 0, 80, 14,
 ];
 
 /* Row tracks: 1 label, 2 overhang, 3 to 9 the seven lane rows, 10 overhang,
    11 pad, 12 gap (filters only), 13 global panel (filters only). */
 export const ROWS_COMPACT: readonly number[] = [28, 14, 22, 22, 22, 22, 22, 22, 22, 14, 8, 0, 0];
-export const ROWS_EXPANDED: readonly number[] = [28, 14, 22, 22, 22, 22, 22, 22, 22, 14, 8, 18, 72];
+export const ROWS_EXPANDED: readonly number[] = [28, 14, 22, 22, 22, 22, 22, 22, 22, 14, 8, 18, 52];
 
 export const tracks = (values: readonly Track[]): string =>
   values
@@ -102,7 +102,7 @@ export async function initHowItWorks(): Promise<void> {
         state === 'bot'
           ? 'Without Portcullis. Your bot holds the connection: four shards connect straight to your bot, and every deploy reconnects them.'
           : filters === 'on'
-            ? 'With Portcullis. Four shards stay inside Portcullis and feed the JetStream and Webhook bridges. Filters shown: the global publish list, the intents, and each bridge slice.'
+            ? 'With Portcullis. Four shards stay inside Portcullis and feed the JetStream and Webhook bridges. Global filters limit which events leave Portcullis. Webhook has its own optional filter and only receives guild events. JetStream has no filter and receives everything that passes the global filter.'
             : 'With Portcullis. Four shards stay inside Portcullis and feed the JetStream and Webhook bridges. Filters off.';
     }
   };
@@ -201,7 +201,7 @@ function buildLayer(
   const ticks = find('.how-tick');
   const cards = find('.how-card');
   const blines = find('.how-bline');
-  const panels = find('.how-panel');
+  const panels = find('.how-panel, .how-nofilter');
   const panelRows = find('.how-stage .how-pr');
   const captionBot = req('.how-caption [data-only="bot"]');
   const captionPc = req('.how-caption [data-only="pc"]');

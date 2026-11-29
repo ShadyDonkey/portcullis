@@ -1,12 +1,12 @@
 ---
 import { I } from '@/components/icons';
 import {
-  ArrowsSplit,
+  ArrowsSplitIcon,
   CastleTurretIcon,
   ChatIcon,
   DiscordLogoIcon,
   FunnelIcon,
-  PlugsConnected,
+  PlugsConnectedIcon,
 } from '@phosphor-icons/react/dist/ssr';
 import { COLS_COMPACT, COLS_EXPANDED, ROWS_COMPACT, ROWS_EXPANDED, tracks } from './how-it-works';
 
@@ -21,23 +21,21 @@ const stageVars = [
 
 const SHARD_LANES = [0, 1, 2, 3];
 
-/* Per-bridge slices are illustrative labels: the code has one global
-   publish filter, no per-bridge filter config. */
+/* Branch filter values are illustrative and the pattern syntax is not
+   final. Only Webhook has a per-bridge filter today; JetStream receives
+   everything that passes the global publish list. */
 const BRANCHES = [
-  { name: 'JetStream', icon: ArrowsSplit, key: 'except', values: ['GUILD_CREATE', 'GUILD_DELETE'] },
-  { name: 'Webhook', icon: PlugsConnected, key: 'only', values: ['GUILD_CREATE', 'GUILD_DELETE'] },
+  { name: 'JetStream', icon: ArrowsSplitIcon, filter: null },
+  { name: 'Webhook', icon: PlugsConnectedIcon, filter: { key: 'only', value: 'GUILD_*' } },
 ];
 
-const GLOBAL_ROWS = [
-  { key: 'publish', value: 'GUILD_CREATE, MESSAGE_CREATE, +5 more' },
-  { key: 'intents', value: 'GUILDS, GUILD_MESSAGES, MESSAGE_CONTENT' },
-];
+const GLOBAL_ROWS = [{ key: 'publish', value: 'GUILD_CREATE, MESSAGE_CREATE, +5 more' }];
 ---
 
 <section class="how border-b border-fd-border py-[88px] max-md:py-16" data-how data-state="pc" data-filters="off" aria-labelledby="how-title">
   <div class="mx-auto max-w-[1120px] px-7">
     <h2 id="how-title" class="mb-3 max-w-[22ch] font-display text-[clamp(26px,3vw,34px)] font-bold leading-[1.05] tracking-[-0.03em] text-pc-heading [text-wrap:balance]">Deploys stop touching Discord.</h2>
-    <p class="mb-8 max-w-[44ch] text-base text-fd-muted-foreground">Flip the switch to see what a restart does. Turn on filters to see how events get split.</p>
+    <p class="mb-8 max-w-[44ch] text-base text-fd-muted-foreground [text-wrap:pretty]">Flip the switch to see what a restart does. Turn on filters to see what each bridge gets.</p>
 
     <div class="how-frame">
       <div class="how-controls">
@@ -88,15 +86,20 @@ const GLOBAL_ROWS = [
             <div class="how-line how-branch" data-only="pc" data-branch={branch}></div>
           ))}
           <div class="how-gatenode" data-only="pc"><I icon={FunnelIcon} size={16} /></div>
-          {BRANCHES.map((_, branch) => (
-            <div class="how-tick" data-only="pc" data-branch={branch}><I icon={FunnelIcon} size={14} /></div>
-          ))}
-          {BRANCHES.map((bridge, branch) => (
-            <div class="how-panel" data-only="filters" data-branch={branch}>
-              <span class="how-pr"><span class="how-k">{bridge.key}</span><span class="how-v">{bridge.values[0]}</span></span>
-              <span class="how-pr"><span class="how-k"></span><span class="how-v">{bridge.values[1]}</span></span>
-            </div>
-          ))}
+          {BRANCHES.map((bridge, branch) =>
+            bridge.filter ? (
+              <div class="how-tick" data-only="pc" data-branch={branch}><I icon={FunnelIcon} size={14} /></div>
+            ) : null
+          )}
+          {BRANCHES.map((bridge, branch) =>
+            bridge.filter ? (
+              <div class="how-panel" data-only="filters" data-branch={branch}>
+                <span class="how-pr"><span class="how-k">{bridge.filter.key}</span><span class="how-v">{bridge.filter.value}</span></span>
+              </div>
+            ) : (
+              <div class="how-nofilter" data-only="filters" data-branch={branch}>all events</div>
+            )
+          )}
           {BRANCHES.map((bridge, branch) => (
             <div class="how-card" data-only="pc" data-branch={branch}><I icon={bridge.icon} size={16} /><span>{bridge.name}</span></div>
           ))}
@@ -154,7 +157,7 @@ const GLOBAL_ROWS = [
                 <span class="how-fb-ic"><I icon={bridge.icon} size={16} /></span>
                 <span class="how-fb-body">
                   <span class="how-fb-name">{bridge.name}</span>
-                  <span class="how-fb-sub" data-only="filters">{bridge.key} {bridge.values.join(', ')}</span>
+                  <span class="how-fb-sub" data-only="filters">{bridge.filter ? `${bridge.filter.key} ${bridge.filter.value}` : 'all events'}</span>
                 </span>
               </li>
             ))}

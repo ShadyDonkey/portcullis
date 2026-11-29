@@ -1,6 +1,6 @@
 ---
 import Button from '@/components/home/Button.astro';
-import { ArrowRight, BookOpen } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRightIcon, BookOpenIcon } from '@phosphor-icons/react/dist/ssr';
 
 const OPEN_X = 54;
 const OPEN_W = 292;
@@ -19,6 +19,7 @@ const OPEN_BOTTOM = FLOOR_Y;
 const OPEN_PATH = `M ${OPEN_X} ${OPEN_BOTTOM} V 190 a 146 146 0 0 1 ${OPEN_W} 0 V ${OPEN_BOTTOM} Z`;
 
 const BARS_X = [80, 120, 160, 200, 240, 280, 320];
+const RIM_PATH = BARS_X.map((x) => `M ${x - 5} 0 H ${x + 5} V 325 L ${x} 368 Z`).join(' ');
 const RIVET_ROWS = [113, 189, 265];
 const RIVETS = RIVET_ROWS.flatMap((y) => BARS_X.map((x) => ({ x, y })));
 
@@ -28,39 +29,86 @@ const ARCH_R_OUT = 176;
 const ARCH_R_IN = 144;
 const VOUSSOIRS = 13;
 
+/* Hand-built stone: per-joint angle offsets and near-neighbour tones give
+   every voussoir a slightly different width and shade. The keystone
+   (index 6) keeps a bright tone and widened joints. */
+const VOUSSOIR_DELTAS = [0, 0.9, -0.7, 0.5, -1, 0.6, 0.8, -0.8, 0.9, -0.5, 1, -0.7, 0.6, 0];
+const VOUSSOIR_TONES = [
+  '#242424', '#1d1d1d', '#262626', '#1a1a1a', '#232323', '#1e1e1e', '#333333',
+  '#1b1b1b', '#252525', '#1c1c1c', '#272727', '#1d1d1d', '#242424',
+];
+
 const archPt = (r: number, deg: number) => {
   const a = (deg * Math.PI) / 180;
   return `${(ARCH_CX + r * Math.cos(a)).toFixed(1)} ${(ARCH_CY - r * Math.sin(a)).toFixed(1)}`;
 };
 
+const voussoirJoint = (i: number) => 180 - (i * 180) / VOUSSOIRS + VOUSSOIR_DELTAS[i];
+
 const voussoirPath = (i: number) => {
-  const step = 180 / VOUSSOIRS;
-  const a0 = 180 - i * step;
-  const a1 = 180 - (i + 1) * step;
+  const a0 = voussoirJoint(i);
+  const a1 = voussoirJoint(i + 1);
   return `M ${archPt(ARCH_R_OUT, a0)} A ${ARCH_R_OUT} ${ARCH_R_OUT} 0 0 1 ${archPt(ARCH_R_OUT, a1)} L ${archPt(ARCH_R_IN, a1)} A ${ARCH_R_IN} ${ARCH_R_IN} 0 0 0 ${archPt(ARCH_R_IN, a0)} Z`;
 };
 
-const KEYSTONE = Math.floor(VOUSSOIRS / 2);
-
 const COURSE_COUNT = Math.ceil((FLOOR_Y - PIER_TOP) / COURSE_H);
 const COURSES = Array.from({ length: COURSE_COUNT }, (_, i) => PIER_TOP + i * COURSE_H);
-const pierJointX = (x: number, i: number) => (i % 2 === 0 ? x + PIER_W / 3 : x + (2 * PIER_W) / 3);
+/* Course tones, joint nudges and a 1px top highlight read as hand-laid
+   blocks while the piers stay flush with the opening. */
+const COURSE_TONES = ['#242424', '#1c1c1c', '#262626', '#1a1a1a', '#232323', '#1d1d1d', '#252525', '#1b1b1b', '#212121'];
+const COURSE_JOINTS = [0, 1.5, -1, 0.5, 2, -1.5, 1, -0.5, 0.8];
+const pierJointX = (x: number, i: number) =>
+  (i % 2 === 0 ? x + PIER_W / 3 : x + (2 * PIER_W) / 3) + COURSE_JOINTS[i];
+
+/* Gate chains: five alternating links per side along the curve the old
+   dashed stroke followed; even links lie along the path, odd across it. */
+const CHAIN_CURVES = [
+  { from: { x: 44, y: 70 }, c1: { x: 30, y: 50 }, c2: { x: 20, y: 30 }, to: { x: 12, y: 8 } },
+  { from: { x: 356, y: 70 }, c1: { x: 370, y: 50 }, c2: { x: 380, y: 30 }, to: { x: 388, y: 8 } },
+];
+const CHAIN_LINK_T = [0.12, 0.32, 0.52, 0.72, 0.92];
+
+const chainLinks = (curve: (typeof CHAIN_CURVES)[number]) =>
+  CHAIN_LINK_T.map((t, linkIndex) => {
+    const rest = 1 - t;
+    const x = rest ** 3 * curve.from.x + 3 * rest ** 2 * t * curve.c1.x + 3 * rest * t ** 2 * curve.c2.x + t ** 3 * curve.to.x;
+    const y = rest ** 3 * curve.from.y + 3 * rest ** 2 * t * curve.c1.y + 3 * rest * t ** 2 * curve.c2.y + t ** 3 * curve.to.y;
+    const dx = 3 * rest ** 2 * (curve.c1.x - curve.from.x) + 6 * rest * t * (curve.c2.x - curve.c1.x) + 3 * t ** 2 * (curve.to.x - curve.c2.x);
+    const dy = 3 * rest ** 2 * (curve.c1.y - curve.from.y) + 6 * rest * t * (curve.c2.y - curve.c1.y) + 3 * t ** 2 * (curve.to.y - curve.c2.y);
+    const along = linkIndex % 2 === 0;
+    return {
+      x: +x.toFixed(1),
+      y: +y.toFixed(1),
+      angle: +((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1),
+      width: along ? 10 : 4.5,
+      height: along ? 4.5 : 10,
+    };
+  });
 ---
 
-<section class="hero">
+<script is:inline>
+  // Hero entrance pre-hide, full loads only: desktop width, motion allowed.
+  // hero.ts drops the class once its from() tweens own the hidden states;
+  // the timeout is the failsafe if hero.ts never runs.
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches && innerWidth >= 768) {
+    document.documentElement.classList.add('hero-anim');
+    setTimeout(() => document.documentElement.classList.remove('hero-anim'), 1500);
+  }
+</script>
+
+<section class="hero" aria-labelledby="hero-title">
   <div class="masonry" aria-hidden="true"></div>
   <div class="glow-l" aria-hidden="true"></div>
   <div class="glow-r" aria-hidden="true"></div>
   <div class="relative z-[1] mx-auto grid max-w-[1120px] grid-cols-[1.05fr_0.95fr] items-center gap-8 px-7 py-[88px] max-md:grid-cols-1 max-md:py-16">
     <div class="hero-copy">
-      <h1 class="mb-5 max-w-[12ch] font-display text-[clamp(40px,5vw,60px)] font-extrabold leading-[0.98] tracking-[-0.045em] text-fd-primary">Hold the <em class="not-italic supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent supports-[background-clip:text]:[background-image:linear-gradient(180deg,var(--pc-accent-strong),var(--pc-ember))]">gate.</em></h1>
-      <p class="hero-lede mb-6 text-base leading-[1.6] text-fd-muted-foreground">
-        The iron gate between your bot's business logic and the Discord gateway. Portcullis holds the connection and
-        hands each event to the bridges you enable.
+      <h1 id="hero-title" class="hero-title mb-5 max-w-[12ch] font-display text-[clamp(40px,5vw,60px)] font-bold leading-[1.04] tracking-[-0.03em] text-fd-primary [text-wrap:balance]">Hold the <em class="hero-accent not-italic">gate.</em></h1>
+      <p class="hero-lede mb-6 text-[17px] leading-[1.55] text-fd-muted-foreground">
+        Restart your bot as often as you like. Portcullis keeps the connection to Discord open the whole time.
       </p>
-      <div class="mt-5 flex flex-wrap gap-3">
-        <Button href="/docs/getting-started" variant="primary" icon={ArrowRight} iconAfter={true}>Get started</Button>
-        <Button href="/docs" variant="secondary" icon={BookOpen}>Read the docs</Button>
+      <div class="mt-5 flex flex-wrap gap-3" data-hero-actions>
+        <Button href="/docs/getting-started" variant="primary" icon={ArrowRightIcon} iconAfter={true}>Get started</Button>
+        <Button href="/docs" variant="secondary" icon={BookOpenIcon}>Read the docs</Button>
       </div>
     </div>
     <div class="art">
@@ -79,6 +127,12 @@ const pierJointX = (x: number, i: number) => (i % 2 === 0 ? x + PIER_W / 3 : x +
             <stop offset=".7" stop-color="#333333"></stop>
             <stop offset="1" stop-color="#141414"></stop>
           </linearGradient>
+          <linearGradient id="hero-rim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff8a4c" stop-opacity="0"></stop>
+            <stop offset=".72" stop-color="#ff8a4c" stop-opacity=".07"></stop>
+            <stop offset=".88" stop-color="#ff9a3d" stop-opacity=".2"></stop>
+            <stop offset="1" stop-color="#ffc766" stop-opacity=".3"></stop>
+          </linearGradient>
         </defs>
         <g clip-path="url(#hero-open)">
           <rect x={OPEN_X} y="44" width={OPEN_W} height={OPEN_BOTTOM - 44} fill="#141414"></rect>
@@ -90,24 +144,38 @@ const pierJointX = (x: number, i: number) => (i % 2 === 0 ? x + PIER_W / 3 : x +
                 <path d={`M ${x - 2.5} 8 V 320`} fill="none" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"></path>
               </g>
             ))}
+            <path d={RIM_PATH} fill="url(#hero-rim)"></path>
             <rect x="40" y="108" width="320" height="10" fill="#232323"></rect>
             <rect x="40" y="184" width="320" height="10" fill="#232323"></rect>
             <rect x="40" y="260" width="320" height="10" fill="#232323"></rect>
             {RIVETS.map(({ x, y }) => (
               <g>
-                <rect x={x - 8} y={y - 5.5} width="16" height="16" rx="2" fill="#262626" stroke="#141414" stroke-width="1"></rect>
-                <circle cx={x} cy={y + 2.5} r="4.5" fill="#3a3a3a" stroke="#141414" stroke-width="1"></circle>
+                <rect x={x - 8} y={y - 8} width="16" height="16" rx="2" fill="#262626" stroke="#141414" stroke-width="1"></rect>
+                <circle cx={x} cy={y} r="4.5" fill="#3a3a3a" stroke="#141414" stroke-width="1"></circle>
               </g>
             ))}
           </g>
-          <path d="M44 70 C 30 50 20 30 12 8" fill="none" stroke="#2e2e2e" stroke-width="7" stroke-dasharray="3 5" stroke-linecap="round"></path>
-          <path d="M356 70 C 370 50 380 30 388 8" fill="none" stroke="#2e2e2e" stroke-width="7" stroke-dasharray="3 5" stroke-linecap="round"></path>
+          {CHAIN_CURVES.flatMap(chainLinks).map((link) => (
+            <rect
+              x={link.x - link.width / 2}
+              y={link.y - link.height / 2}
+              width={link.width}
+              height={link.height}
+              rx="2.25"
+              fill="none"
+              stroke="#2e2e2e"
+              stroke-width="1.4"
+              transform={`rotate(${link.angle} ${link.x} ${link.y})`}
+            ></rect>
+          ))}
         </g>
         {COURSES.map((y, i) => (
           <g>
-            <rect x={PIER_LEFT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={i % 2 === 0 ? '#242424' : '#1c1c1c'} stroke="#141414" stroke-width="1"></rect>
+            <rect x={PIER_LEFT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={COURSE_TONES[i]} stroke="#141414" stroke-width="1"></rect>
+            <rect x={PIER_LEFT_X} y={y + 1} width={PIER_W} height="1" fill="#2e2e2e"></rect>
             <line x1={pierJointX(PIER_LEFT_X, i)} y1={y + 3} x2={pierJointX(PIER_LEFT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
-            <rect x={PIER_RIGHT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={i % 2 === 0 ? '#242424' : '#1c1c1c'} stroke="#141414" stroke-width="1"></rect>
+            <rect x={PIER_RIGHT_X} y={y} width={PIER_W} height={COURSE_H - 2} fill={COURSE_TONES[i]} stroke="#141414" stroke-width="1"></rect>
+            <rect x={PIER_RIGHT_X} y={y + 1} width={PIER_W} height="1" fill="#2e2e2e"></rect>
             <line x1={pierJointX(PIER_RIGHT_X, i)} y1={y + 3} x2={pierJointX(PIER_RIGHT_X, i)} y2={y + COURSE_H - 5} stroke="#141414" stroke-width="2"></line>
           </g>
         ))}
@@ -116,7 +184,7 @@ const pierJointX = (x: number, i: number) => (i % 2 === 0 ? x + PIER_W / 3 : x +
         {Array.from({ length: VOUSSOIRS }, (_, i) => (
           <path
             d={voussoirPath(i)}
-            fill={i === KEYSTONE ? '#333333' : i % 2 === 0 ? '#242424' : '#1c1c1c'}
+            fill={VOUSSOIR_TONES[i]}
             stroke="#141414"
             stroke-width="2"
           />
@@ -139,3 +207,9 @@ const pierJointX = (x: number, i: number) => (i % 2 === 0 ? x + PIER_W / 3 : x +
     </div>
   </div>
 </section>
+
+<script>
+  import { initHero, teardownHero } from './hero';
+  document.addEventListener('astro:page-load', () => void initHero());
+  document.addEventListener('astro:before-swap', () => teardownHero());
+</script>
