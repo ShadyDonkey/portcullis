@@ -30,6 +30,8 @@ Nothing re-delivers a dropped event. Answer 429 when you want an event re-sent.
 [bridges.webhook]
 enabled = true
 url = "${WEBHOOK_URL}"
+# queue_slots = 4096
+# queue_byte_cap = "128MiB"
 # event_in_path = false
 # fire_and_forget = false
 # max_retries = 3
@@ -43,6 +45,8 @@ url = "${WEBHOOK_URL}"
 | --- | --- | --- | --- |
 | `enabled` | `false` | yes | At least one bridge must be enabled. |
 | `url` | none | yes | `http` or `https` URL with a host. Expands `${VAR}`. |
+| `queue_slots` | `bridges.default_queue_slots` (`4096`) | no | Max queued events before oldest drops. Above zero. |
+| `queue_byte_cap` | `bridges.default_queue_byte_cap` (`128MiB`) | no | Max queued bytes before oldest drops. Human size, above zero. |
 | `event_in_path` | `false` | no | `true` posts to `url/EVENT_NAME` instead of `url`. |
 | `fire_and_forget` | `false` | no | `true` ignores the response entirely. |
 | `max_retries` | `3` | no | Retries per event. 0 to 10. |

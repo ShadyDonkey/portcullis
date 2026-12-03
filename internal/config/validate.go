@@ -83,7 +83,7 @@ func (c *Config) Validate() error {
 		}
 	}
 
-	entries, bridgeErr := decodeBridges(c.RawBridges)
+	defaults, entries, bridgeErr := decodeBridges(c.RawBridges)
 
 	if bridgeErr != nil {
 		errs = append(errs, bridgeErr)
@@ -93,6 +93,7 @@ func (c *Config) Validate() error {
 		add("bridges: no bridge is enabled, set enabled = true on at least one")
 	}
 
+	c.BridgeDefaults = defaults
 	c.Bridges = entries
 
 	if c.HTTP.Enabled {

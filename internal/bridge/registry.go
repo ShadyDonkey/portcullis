@@ -10,6 +10,7 @@ import (
 
 type Config interface {
 	IsEnabled() bool
+	Queue() QueueSettings
 	Validate() error
 }
 

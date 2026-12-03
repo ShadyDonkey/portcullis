@@ -13,6 +13,7 @@ import (
 type Entry struct {
 	Name   string
 	Bridge Bridge
+	Queue  QueueSettings
 }
 
 type Options struct {
@@ -52,14 +53,14 @@ func NewFanout(entries []Entry, opts Options) (*Fanout, error) {
 		return nil, errors.New("bridge: fanout needs at least one bridge")
 	}
 
-	slots := opts.Slots
-	if slots <= 0 {
-		slots = DefaultQueueSlots
+	defaultSlots := opts.Slots
+	if defaultSlots <= 0 {
+		defaultSlots = DefaultQueueSlots
 	}
 
-	byteCap := opts.ByteCap
-	if byteCap <= 0 {
-		byteCap = DefaultQueueByteCap
+	defaultByteCap := opts.ByteCap
+	if defaultByteCap <= 0 {
+		defaultByteCap = DefaultQueueByteCap
 	}
 
 	logger := opts.Logger
@@ -80,6 +81,16 @@ func NewFanout(entries []Entry, opts Options) (*Fanout, error) {
 
 	for _, entry := range entries {
 		bridgeLog := logger.With("bridge", entry.Name)
+
+		slots := entry.Queue.Slots
+		if slots <= 0 {
+			slots = defaultSlots
+		}
+
+		byteCap := entry.Queue.ByteCap
+		if byteCap <= 0 {
+			byteCap = defaultByteCap
+		}
 
 		r := &runner{
 			name: entry.Name,

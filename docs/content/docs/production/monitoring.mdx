@@ -23,7 +23,7 @@ sentry_enabled = true
 | `portcullis.nats.reconnects` | NATS link reconnects | It climbs |
 | `portcullis.bridge.in_flight_bytes` | Bytes queued, delivering, awaiting ack | It grows without bound |
 
-Each bridge queue holds 4,096 events or 128 MiB; past either, the oldest event drops first.
+Each bridge queue defaults to 4,096 events or 128 MiB (configurable globally and per bridge); past either, the oldest event drops first.
 `portcullis.bridge.queue_depth` counts events waiting.
 
 ## Logs

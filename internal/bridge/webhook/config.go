@@ -39,6 +39,10 @@ func defaultConfig() *Config {
 func (c *Config) Validate() error {
 	var errs []error
 
+	if baseErr := c.Base.Validate(); baseErr != nil {
+		errs = append(errs, baseErr)
+	}
+
 	add := func(format string, args ...any) {
 		errs = append(errs, fmt.Errorf(format, args...))
 	}
