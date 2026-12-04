@@ -69,24 +69,33 @@ func startBridges(ctx context.Context, cfg *config.Config, logger *slog.Logger) 
 			entries, bridge.Entry{
 				Name:   spec.Name,
 				Bridge: b,
+				Queue:  spec.Config.Queue(),
 			},
 		)
 		logger.InfoContext(ctx, "bridge started", "bridge", spec.Name)
 
 	}
 
-	fanout, err := bridge.NewFanout(
-		entries, bridge.Options{
-			OnDrop: metrics.BridgeDrop,
-			OnFatal: func(err error) {
-				select {
-				case fatal <- err:
-				default:
-				}
-			},
-			Logger: logger,
+	opts := bridge.Options{
+		OnDrop: metrics.BridgeDrop,
+		OnFatal: func(err error) {
+			select {
+			case fatal <- err:
+			default:
+			}
 		},
-	)
+		Logger: logger,
+	}
+
+	if cfg.BridgeDefaults.QueueSlots != nil {
+		opts.Slots = *cfg.BridgeDefaults.QueueSlots
+	}
+
+	if cfg.BridgeDefaults.QueueByteCap != nil {
+		opts.ByteCap = int64(*cfg.BridgeDefaults.QueueByteCap)
+	}
+
+	fanout, err := bridge.NewFanout(entries, opts)
 
 	if err != nil {
 		closeBuilt()

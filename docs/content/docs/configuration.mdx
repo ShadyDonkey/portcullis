@@ -45,6 +45,15 @@ Exactly one of these two keys must be set. Setting both fails startup.
 | `publish` | none | yes | Exact event type names. `"*"` alone publishes everything. |
 | `state_path` | `data/state.db` | no | Where sessions and global state live. |
 
+## `[bridges]`
+
+Fallback queue limits applied to every enabled bridge unless overridden on `[bridges.<name>]`.
+
+| Key | Default | Required | Notes |
+| --- | --- | --- | --- |
+| `default_queue_slots` | `4096` | no | Max events queued per bridge before oldest drops. Above zero. |
+| `default_queue_byte_cap` | `128MiB` | no | Max bytes queued per bridge before oldest drops. Human size, above zero. |
+
 ## `[http]`
 
 | Key | Default | Required | Notes |

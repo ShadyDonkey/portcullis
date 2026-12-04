@@ -19,9 +19,15 @@ publish = [
 ]
 #state_path="data/state.db"
 
+[bridges]
+#default_queue_slots=4096 # optional fallback max events queued per bridge
+#default_queue_byte_cap="128MiB" # optional fallback max bytes queued per bridge
+
 [bridges.webhook]
 enabled=false
 url="${WEBHOOK_URL}"
+#queue_slots=4096 # optional, overrides bridges.default_queue_slots
+#queue_byte_cap="128MiB" # optional, overrides bridges.default_queue_byte_cap
 #event_in_path=false # true posts to url/EVENT_NAME instead of url
 #fire_and_forget=false # true ignores the response: no retries, no logging
 #max_retries=3 # repeats on 429 or when the receiver cannot be reached
@@ -36,6 +42,8 @@ enabled=false
 url="${NATS_URL}"
 username="${NATS_USERNAME}"
 password="${NATS_PASSWORD}"
+#queue_slots=4096 # optional, overrides bridges.default_queue_slots
+#queue_byte_cap="128MiB" # optional, overrides bridges.default_queue_byte_cap
 #connection_name="portcullis" # optional, defaults to portcullis
 
 [bridges.jetstream.stream]

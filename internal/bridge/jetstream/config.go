@@ -44,6 +44,10 @@ func defaultConfig() *Config {
 func (c *Config) Validate() error {
 	var errs []error
 
+	if baseErr := c.Base.Validate(); baseErr != nil {
+		errs = append(errs, baseErr)
+	}
+
 	if v := c.URL; len(v.Missing()) > 0 {
 		errs = append(errs, fmt.Errorf("url: ${%s} is not set", v.Missing()[0]))
 	} else if v.String() == "" {

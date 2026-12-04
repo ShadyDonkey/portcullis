@@ -17,16 +17,40 @@ type BridgeEntry struct {
 	Config  bridge.Config
 }
 
-func decodeBridges(raw map[string]map[string]any) ([]BridgeEntry, error) {
-	names := make([]string, 0, len(raw))
-	for name := range raw {
+func (c BridgeDefaultsConfig) Validate() error {
+	var errs []error
+
+	if c.QueueSlots != nil && *c.QueueSlots <= 0 {
+		errs = append(errs, errors.New("bridges.default_queue_slots must be greater than zero"))
+	}
+
+	if c.QueueByteCap != nil && *c.QueueByteCap <= 0 {
+		errs = append(errs, errors.New("bridges.default_queue_byte_cap must be greater than zero"))
+	}
+
+	return errors.Join(errs...)
+}
+
+func decodeBridges(raw map[string]any) (BridgeDefaultsConfig, []BridgeEntry, error) {
+	defaultsRaw, tables, errs := partitionBridges(raw)
+
+	var defaults BridgeDefaultsConfig
+	if len(defaultsRaw) > 0 {
+		if err := decodeStrict("bridges", defaultsRaw, &defaults); err != nil {
+			errs = append(errs, err)
+		} else if valErr := defaults.Validate(); valErr != nil {
+			errs = append(errs, valErr)
+		}
+	}
+
+	names := make([]string, 0, len(tables))
+	for name := range tables {
 		names = append(names, name)
 	}
 
 	sort.Strings(names)
 
-	var entries []BridgeEntry
-	var errs []error
+	entries := make([]BridgeEntry, 0, len(tables))
 
 	for _, name := range names {
 		factory, ok := bridge.Lookup(name)
@@ -36,8 +60,8 @@ func decodeBridges(raw map[string]map[string]any) ([]BridgeEntry, error) {
 			continue
 		}
 
-		cfg, err := decodeBridge(name, factory, raw[name])
-		if err != nil {
+		cfg := factory.NewConfig()
+		if err := decodeStrict("bridges."+name, tables[name], cfg); err != nil {
 			errs = append(errs, err)
 			continue
 		}
@@ -60,35 +84,68 @@ func decodeBridges(raw map[string]map[string]any) ([]BridgeEntry, error) {
 		)
 	}
 
-	return entries, errors.Join(errs...)
+	return defaults, entries, errors.Join(errs...)
 }
 
-func decodeBridge(name string, factory bridge.Factory, table map[string]any) (bridge.Config, error) {
-	data, err := toml.Marshal(table)
-	if err != nil {
-		return nil, fmt.Errorf("bridges.%s: %w", name, err)
+func partitionBridges(raw map[string]any) (map[string]any, map[string]map[string]any, []error) {
+	defaultsRaw := make(map[string]any)
+	tables := make(map[string]map[string]any)
+	var errs []error
+
+	names := make([]string, 0, len(raw))
+	for name := range raw {
+		names = append(names, name)
 	}
 
-	cfg := factory.NewConfig()
+	sort.Strings(names)
+
+	for _, name := range names {
+		val := raw[name]
+
+		switch name {
+		case "default_queue_slots", "default_queue_byte_cap":
+			defaultsRaw[name] = val
+		default:
+			if table, ok := val.(map[string]any); ok {
+				tables[name] = table
+				continue
+			}
+
+			if _, isBridge := bridge.Lookup(name); isBridge {
+				errs = append(errs, fmt.Errorf("bridges.%s: expected a table", name))
+				continue
+			}
+
+			defaultsRaw[name] = val
+		}
+	}
+
+	return defaultsRaw, tables, errs
+}
+
+func decodeStrict(scope string, table map[string]any, dst any) error {
+	data, err := toml.Marshal(table)
+	if err != nil {
+		return fmt.Errorf("%s: %w", scope, err)
+	}
+
 	dec := toml.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 
-	if err := dec.Decode(cfg); err != nil {
-		var strict *toml.StrictMissingError
-
-		if errors.As(err, &strict) {
+	if decodeErr := dec.Decode(dst); decodeErr != nil {
+		if strict, ok := errors.AsType[*toml.StrictMissingError](decodeErr); ok {
 			keys := make([]string, 0, len(strict.Errors))
-			for _, e := range strict.Errors {
-				keys = append(keys, strings.Join(e.Key(), "."))
+			for _, missing := range strict.Errors {
+				keys = append(keys, strings.Join(missing.Key(), "."))
 			}
 
-			return nil, fmt.Errorf("bridges.%s: unknown key(s): %s", name, strings.Join(keys, ", "))
+			return fmt.Errorf("%s: unknown key(s): %s", scope, strings.Join(keys, ", "))
 		}
 
-		return nil, fmt.Errorf("bridges.%s: %w", name, err)
+		return fmt.Errorf("%s: %w", scope, decodeErr)
 	}
 
-	return cfg, nil
+	return nil
 }
 
 func prefixErrors(name string, err error) error {

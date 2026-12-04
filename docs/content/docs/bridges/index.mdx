@@ -18,4 +18,5 @@ Each bridge buffers events in its own queue and delivers on its own schedule.
 Both at once is fine; each gets every published event.
 
 Each bridge configures under its own `[bridges.<name>]` table, starts with `enabled = true`, and rejects unknown keys.
-Every key sits on that bridge's page.
+Shared queue defaults (`default_queue_slots`, `default_queue_byte_cap`) can be set under `[bridges]` and overridden per
+bridge with `queue_slots` and `queue_byte_cap`. Bridge-specific keys sit on each bridge's page.

@@ -7,13 +7,19 @@ import (
 )
 
 type Config struct {
-	Discord       DiscordConfig             `toml:"discord"`
-	Portcullis    PortcullisConfig          `toml:"portcullis"`
-	HTTP          HTTPConfig                `toml:"http"`
-	Observability ObservabilityConfig       `toml:"observability"`
-	Log           LogConfig                 `toml:"log"`
-	RawBridges    map[string]map[string]any `toml:"bridges"`
-	Bridges       []BridgeEntry             `toml:"-"`
+	Discord        DiscordConfig        `toml:"discord"`
+	Portcullis     PortcullisConfig     `toml:"portcullis"`
+	HTTP           HTTPConfig           `toml:"http"`
+	Observability  ObservabilityConfig  `toml:"observability"`
+	Log            LogConfig            `toml:"log"`
+	RawBridges     map[string]any       `toml:"bridges"`
+	BridgeDefaults BridgeDefaultsConfig `toml:"-"`
+	Bridges        []BridgeEntry        `toml:"-"`
+}
+
+type BridgeDefaultsConfig struct {
+	QueueSlots   *int               `toml:"default_queue_slots"`
+	QueueByteCap *cfgtypes.ByteSize `toml:"default_queue_byte_cap"`
 }
 
 type DiscordConfig struct {

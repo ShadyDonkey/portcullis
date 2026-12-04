@@ -47,6 +47,8 @@ enabled = true
 url = "${NATS_URL}"
 username = "${NATS_USERNAME}"
 password = "${NATS_PASSWORD}"
+# queue_slots = 4096
+# queue_byte_cap = "128MiB"
 # connection_name = "portcullis"
 
 [bridges.jetstream.stream]
@@ -62,6 +64,8 @@ password = "${NATS_PASSWORD}"
 | `url` | none | yes | NATS server URL. Expands `${VAR}`. |
 | `username` | none | yes | NATS user. Expands `${VAR}`. |
 | `password` | none | yes | NATS password. Expands `${VAR}`, redacted in logs. |
+| `queue_slots` | `bridges.default_queue_slots` (`4096`) | no | Max queued events before oldest drops. Above zero. |
+| `queue_byte_cap` | `bridges.default_queue_byte_cap` (`128MiB`) | no | Max queued bytes before oldest drops. Human size, above zero. |
 | `connection_name` | `portcullis` | no | Name the NATS client uses. |
 | `stream.name` | `DISCORD_EVENTS` | no | Letters, numbers, underscores. |
 | `stream.subject_prefix` | `events` | no | Letters, numbers, underscores. |
