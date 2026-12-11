@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/carlmjohnson/requests v0.26.3
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.16
 	github.com/dustin/go-humanize v1.1.0
 	github.com/getsentry/sentry-go v0.50.0
 	github.com/nats-io/nats.go v1.56.0
