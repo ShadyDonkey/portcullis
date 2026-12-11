@@ -1,6 +1,6 @@
 module github.com/ShadyDonkey/portcullis
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/carlmjohnson/requests v0.26.3
